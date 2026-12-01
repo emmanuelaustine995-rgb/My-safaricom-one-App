@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     access_token_minutes: int = Field(default=30, ge=5, le=1440)
     cors_origins: list[str] = Field(default_factory=lambda: [
         "https://emmanuelaustine995-rgb.github.io",
+        "https://my-safaricom-one-app-mdm4.onrender.com",
         "http://localhost:5500",
         "http://127.0.0.1:5500",
     ])
