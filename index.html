@@ -208,6 +208,34 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .lipa-separator{height:22px;width:1px;background:#383A39;flex:none}
 .lipa-icon.contact{width:23px;height:23px;border:1.5px solid #2AB34B;border-radius:3px;color:#2AB34B;display:grid;place-items:center}
 @media(max-width:350px){.lipa-method b{font-size:10px}.lipa-tabs button{font-size:10px}}
+/* Lipa na M-PESA transaction receipt from the supplied layout */
+.lipa-receipt{padding:0 0 24px;color:#fff}
+.lipa-receipt-top{display:flex;align-items:center;justify-content:space-between;padding:4px 0 18px}
+.lipa-receipt-close,.lipa-share{height:38px;border:1px solid #262827;background:#191A19;color:#fff;border-radius:22px}
+.lipa-receipt-close{width:38px;color:#E53935;font-size:22px}
+.lipa-share{padding:0 15px;font-size:11px;font-weight:700}
+.lipa-receipt-card{position:relative;margin:24px 0 16px;padding:66px 16px 20px;background:#1F2120;border-radius:18px;overflow:visible;text-align:center}
+.lipa-receipt-accent{position:absolute;left:8px;right:8px;top:0;height:4px;border-radius:8px;background:linear-gradient(90deg,#18A6B8,#2AB34B)}
+.lipa-party{position:absolute;left:50%;top:-42px;transform:translateX(-50%);width:84px;height:84px;border-radius:50%;border:2px solid #454749;background:#2C2E30;display:grid;place-items:center;font-size:34px}
+.lipa-receipt-success{font-size:18px;line-height:1.45;font-weight:800}
+.lipa-receipt-date{font-size:10px;color:#D4D4D4;margin:17px 0 22px}
+.lipa-receipt-amount{font-size:23px;font-weight:800;margin-bottom:16px}
+.lipa-receipt-cost{font-size:10px;font-weight:700;color:#D4D4D4;margin-bottom:20px}
+.lipa-receipt-id{display:flex;justify-content:center;align-items:center;gap:7px;color:#2AB34B;font-size:10px;font-weight:700;margin-bottom:20px;flex-wrap:wrap}
+.lipa-receipt-id button{color:#2AB34B;font-size:10px;font-weight:700}
+.lipa-paidto{background:#2B2D2C;border-radius:12px;text-align:left;padding:14px 12px}
+.lipa-paidto>small{display:block;color:#D4D4D4;font-size:10px;margin-bottom:13px}
+.lipa-paidto-person{display:flex;align-items:center;gap:12px}
+.lipa-paidto-avatar{width:42px;height:42px;border-radius:50%;background:#2C3599;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.lipa-paidto-person b{display:block;font-size:11px;margin-bottom:7px;overflow-wrap:anywhere}
+.lipa-paidto-person small{display:block;color:#D4D4D4;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.lipa-tip-row{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 0;color:#D4D4D4;font-size:11px}
+.lipa-tip-row button{border:1px solid #2AB34B;border-radius:8px;padding:8px 16px;color:#2AB34B;background:#1F2120;font-size:11px;font-weight:700}
+.lipa-receipt-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 18px}
+.lipa-receipt-action{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;font-size:10px;line-height:1.35;text-align:center}
+.lipa-receipt-action i{width:50px;height:50px;border:1px solid #2E302F;border-radius:50%;background:#191A19;display:grid;place-items:center;color:#2AB34B;font-size:21px;font-style:normal}
+@media(max-width:360px){.lipa-receipt-card{padding-inline:12px}.lipa-receipt-success{font-size:17px}}
+
 
 @media(max-width:360px){.bank-grid{grid-template-columns:1fr}}
 
@@ -530,6 +558,7 @@ function confirmPay(){const o=window._o,p=$('#pin').value;
  debit(o.method,total);const made=o.tx.map(t=>{const x=Object.assign({id:rid(),d:new Date()},t);S.tx.unshift(x);return x});
  if(o.after)o.after();
  window._paidReceipt={o,made,total,method:o.method};
+ if(o.lipaReceipt){displayLipaReceipt(o.lipaReceipt,o,made[0]);return}
  if(o.askRecipientName){const phone=(o.rows||[]).find(r=>r[0]==='Number')?.[1]||'';displayPaymentReceipt(o.recipientName||'Recipient',phone);return}
  const label=o.displayName||(o.rows||[]).map(r=>r[1]).filter(Boolean).join(', ')||o.title||'Transaction';displayPaymentReceipt(label,'');}
 function receiptTimestamp(d){const day=d.getDate(),suffix=day%10===1&&day!==11?'st':day%10===2&&day!==12?'nd':day%10===3&&day!==13?'rd':'th';return day+suffix+' '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})+' | '+d.toLocaleTimeString('en-KE',{hour:'numeric',minute:'2-digit'}).toLowerCase()}
@@ -561,6 +590,29 @@ function receiptScreen(data){
   <button class="primary receipt-done" data-a="done">Done</button>
  </div>`);
 }
+function displayLipaReceipt(meta,o,tx){
+ const stamp=receiptTimestamp(new Date(tx?.d||Date.now()));
+ const amount=money(o.amt),id=tx?.id||'';
+ const detail2=meta.detail2?'<small>'+esc(meta.detail2)+'</small>':'';
+ const tip=meta.isTill?'<div class="lipa-tip-row"><span>Liked our Service?</span><button data-a="lipaTip">Add Tip</button></div>':'';
+ sheet(`<div class="lipa-receipt">
+  <div class="lipa-receipt-top"><button class="lipa-receipt-close" data-a="close" aria-label="Close">×</button><button class="lipa-share" data-a="lipaShare">⌯　Share Details</button></div>
+  <div class="lipa-receipt-card"><div class="lipa-receipt-accent"></div><div class="lipa-party">🎉</div>
+   <div class="lipa-receipt-success">Your transaction was<br>successful</div>
+   <div class="lipa-receipt-date">${esc(stamp)}</div>
+   <div class="lipa-receipt-amount">${esc(amount)}</div>
+   <div class="lipa-receipt-cost">Transaction cost: Ksh 0.00</div>
+   <div class="lipa-receipt-id">ID: <span>${esc(id)}</span><button data-a="copy" data-t="${esc(id)}">▢ Copy</button></div>
+   <div class="lipa-paidto"><small>Paid to:</small><div class="lipa-paidto-person"><span class="lipa-paidto-avatar">${esc(meta.initials)}</span><div><b>${esc(meta.recipient)}</b><small>${esc(meta.detail1)}</small>${detail2}</div></div></div>
+   ${tip}
+  </div>
+  <div class="lipa-receipt-actions">
+   <button class="lipa-receipt-action" data-a="lipaFavourite"><i>☆</i><span>Add to<br>favourites</span></button>
+   <button class="lipa-receipt-action" data-a="lipaSchedule"><i>◷</i><span>Schedule<br>payment</span></button>
+   <button class="lipa-receipt-action" data-a="lipaDownload"><i>▤</i><span>Download<br>receipt</span></button>
+  </div>
+ </div>`);
+}
 function displayPaymentReceipt(name,phone){
  const pack=window._paidReceipt;if(!pack)return;
  const o=pack.o,made=pack.made||[],t=made[0],date=new Date(t?.d||Date.now());
@@ -585,6 +637,11 @@ const A={
  theme(){const d=document.documentElement,dark=(d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';d.dataset.theme=dark?'light':'dark';render()},
  meth(t){F.method=t.dataset.m;document.querySelectorAll('.meth button').forEach(b=>b.classList.toggle('on',b===t))},
  lipaMethod(t){F.method=t.dataset.m;document.querySelectorAll('.lipa-method').forEach(b=>{const on=b===t;b.classList.toggle('on',on);const c=b.querySelector('.lipa-check');if(c)c.textContent=on?'✓':''})},
+ lipaShare(){toast('Sharing receipt details · Demo')},
+ lipaTip(){toast('Add Tip · Demo preview')},
+ lipaFavourite(){toast('Added merchant to favourites · Demo')},
+ lipaSchedule(){toast('Schedule payment · Demo preview')},
+ lipaDownload(){window.print()},
  acc(t){F.open=F.open===t.dataset.k?null:t.dataset.k;render()},
  recharge(t){go(t.dataset.g,t.dataset.t?{tab:t.dataset.t}:{})},
  tabk(t){const k=t.dataset.k;F=Object.assign({},F,{tab:k});render()},
@@ -613,13 +670,31 @@ const A={
   for(const r of rs)if(!need(phoneOK(r.p)&&+r.a>0,'Check each phone number and amount'))return;
   const t=rs.reduce((s,r)=>s+(+r.a),0),f=rs.reduce((s,r)=>s+fee(+r.a),0);
   review({title:'Send to '+rs.length+' people',rows:rs.map(r=>[fmtPhone(r.p),money(+r.a)]),amt:t,fee:f,method:F.method||'wallet',done:'Money sent',tx:rs.map(r=>({k:'sent',t:'Sent to '+fmtPhone(r.p),s:'Group send',a:-(+r.a),f:fee(+r.a)}))})},
- submitPay(){const a=+F.amt,selected=F.method||'mpesa',m=selected==='mpesa'?'wallet':selected==='bonga'?'points':'partner';
-  if((F.tab||'till')==='till'){if(!need((F.till||'').trim(),'Enter till number'))return;
-   review({title:'Confirm Buy Goods payment',rows:[['Till number',F.till.trim()]],displayName:'Till '+F.till.trim(),amt:a,method:m,done:'Payment made',tx:[{k:'paid',t:'Buy Goods · Till '+F.till.trim(),s:'Till '+F.till.trim(),a:-a,f:0}]})}
-  else if(F.tab==='pochi'){if(!need(phoneOK(F.phone||''),'Enter a valid Pochi phone number'))return;
-   review({title:'Confirm Pochi la Biashara payment',rows:[['Phone number',fmtPhone(F.phone)]],displayName:fmtPhone(F.phone),amt:a,method:m,done:'Pochi payment made',tx:[{k:'paid',t:'Paid Pochi la Biashara',s:fmtPhone(F.phone),a:-a,f:0}]})}
-  else{if(!need((F.paybill||'').trim(),'Enter paybill'))return;if(!need((F.account||'').trim(),'Enter account number'))return;
-   review({title:'Confirm bill payment',rows:[['Paybill',F.paybill.trim()],['Account number',F.account.trim()]],displayName:'Paybill '+F.paybill.trim(),amt:a,method:m,done:'Bill paid',tx:[{k:'paid',t:'Paybill '+F.paybill.trim(),s:'Account '+F.account.trim(),a:-a,f:0}]})}},
+ submitPay(){const a=Number(F.amt),selected=F.method||'mpesa',m=selected==='mpesa'?'wallet':selected==='bonga'?'points':'partner',tab=F.tab||'till';
+  if(!need(Number.isFinite(a)&&a>0,'Enter a valid amount'))return;
+  let meta,rows,tx;
+  if(tab==='till'){
+   if(!need((F.till||'').trim(),'Enter till number'))return;
+   const code=F.till.trim(),recipient='EMMANUEL BINGWA BUNDLES';
+   meta={recipient,detail1:'Till number: '+code,detail2:null,initials:'EB',isTill:true};
+   rows=[['Till number',code]];
+   tx={k:'paid',t:'Buy Goods · Till '+code,s:recipient,a:-a,f:0};
+  }else if(tab==='pochi'){
+   if(!need(phoneOK(F.phone||''),'Enter a valid Pochi phone number'))return;
+   const code=fmtPhone(F.phone);
+   meta={recipient:'POCHI MERCHANT ('+code+')',detail1:'Phone number: '+code,detail2:null,initials:'PM',isTill:false};
+   rows=[['Phone number',code]];
+   tx={k:'paid',t:'Pochi merchant payment',s:code,a:-a,f:0};
+  }else{
+   if(!need((F.paybill||'').trim(),'Enter paybill'))return;
+   if(!need((F.account||'').trim(),'Enter account number'))return;
+   const code=F.paybill.trim(),acc=F.account.trim();
+   meta={recipient:'PAYBILL MERCHANT ('+code+')',detail1:'Paybill number: '+code,detail2:'Account number: '+acc,initials:'PB',isTill:false};
+   rows=[['Paybill',code],['Account number',acc]];
+   tx={k:'paid',t:'Paybill payment · '+code,s:'Account '+acc,a:-a,f:0};
+  }
+  review({title:tab==='till'?'Confirm Buy Goods payment':tab==='bill'?'Confirm Paybill payment':'Confirm Pochi la Biashara payment',rows,amt:a,method:m,done:'Payment made',lipaReceipt:meta,tx:[tx]})
+ },
  submitWd(){if(!need(/^\d{5,6}$/.test(F.agent||''),'Enter a valid agent number'))return;const a=+F.amt,f=Math.round(a*0.011);
   review({title:'Confirm withdrawal',rows:[['Agent',F.agent]],amt:a,fee:f,method:'wallet',done:'Withdrawal approved',tx:[{k:'cash',t:'Withdrawal at agent '+F.agent,s:'Agent '+F.agent,a:-a,f}]})},
  submitAir(){const own=F.who!=='other';if(!own&&!need(phoneOK(F.phone||''),'Enter a valid phone number'))return;const a=+F.amt;if(!need(a>=5,'Minimum top-up is Ksh 5'))return;
