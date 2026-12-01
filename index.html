@@ -64,7 +64,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .fin::-webkit-scrollbar{display:none}
 .bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bank-card{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:13px;display:flex;align-items:center;gap:10px;text-align:left;min-width:0}
-.bank-mark{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--surface2);font:800 13px var(--display);letter-spacing:-.04em;color:var(--ink);border:1px solid var(--line)}
+.bank-mark{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--brand,var(--surface2));font:800 12px var(--display);letter-spacing:-.04em;color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}.brand-logo b{font:800 11px var(--display);letter-spacing:-.04em;color:#fff}.bank-card:active,.ft:active{transform:scale(.97)}.bank-card,.ft{transition:transform .14s ease}
 .bank-card b{display:block;font-size:13px;line-height:1.2}
 .bank-card small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
 .provider-state{font-size:11px;color:var(--muted);padding:9px 11px;border:1px dashed var(--line);border-radius:12px}
@@ -180,7 +180,7 @@ const S={name:'Alex',phone:'0700 123 456',wallet:12450,airtime:1.72,dataMB:290,s
  goals:[{n:'Laptop',t:60000,s:18500},{n:'Rent buffer',t:30000,s:12000}],
  notif:[{t:'Payment received',b:'Vio Sweetheart sent you Ksh 3,000.00.',w:'27h ago'},{t:'Bundle offer',b:'Get 1.5 GB for Ksh 50 until midnight.',w:'1d ago'},{t:'Security tip',b:'We never ask for your PIN by phone or message.',w:'2d ago'}]};
 const SVC=[
- {k:'fin',n:'Financial Services',i:'chart',p:['Savings Plus','Quick Loan','Money Market Fund','Pension Top-up']},
+ {k:'fin',n:'Financial Services',i:'chart',p:['Ziidi Trader','Ziidi Invest & Save','Ziidi Money Market Fund','Fuliza','M-Shwari','KCB M-PESA','Pochi la Biashara','Pension Top-up']},
  {k:'ins',n:'Insure & Protect',i:'shield',p:['Medical Cover','Motor Cover','Life Cover','Phone Cover']},
  {k:'evt',n:'Events & Tickets',i:'ticket',p:['City Concerts','Cinema Tickets','Sports Arena','Festival Pass']},
  {k:'util',n:'Pay for Utilities',i:'bolt',p:['Powergrid Utilities','Aqua Water','Home Fibre','Pay-TV']},
@@ -190,7 +190,7 @@ const SVC=[
  {k:'edu',n:'Education',i:'cap',p:['School Fees','Course Pass','Exam Registration','Library']}];
 /* Tile config. To use a licensed partner logo, add logo:'data:image/png;base64,...' to an item (artifacts can only load embedded images). */
 const ENT=[{n:'Quizzes',i:'star',c:'#C79A00',p:['Daily Quiz','Weekly Jackpot','Trivia Night']},{n:'Games',i:'game',c:'#E8572A',p:['Puzzle Pass','Arcade Coins','Game League']},{n:'Newspaper',i:'news',c:'#8A6D3B',p:['Daily Digest','Sports Wire','Business Brief']},{n:'Tunes',i:'music',c:'#2E8B3A',p:['Caller Tunes','Streaming Plan','Concert Alerts']},{n:'Calls',i:'phone',c:'#0B8F8F',p:['Cheap Calls','Intl Calls','Call Packs']},{n:'Videos',i:'play',c:'#C2255C',p:['Short Films','Series Pass','Live Streams']},{n:'Reads',i:'cap',c:'#0A84C6',p:['Audio Books','Magazines','Comics']},{n:'Radio',i:'wifi',c:'#8E5CE6',p:['Live Radio','Podcasts','Call-in Shows']}];
-const FINS=[{n:'Trader',i:'chart',c:'#1B5E3A',go:'svc:fin'},{n:'Invest & Save',i:'pig',c:'#2E8B3A',go:'svc:fin'},{n:'Fund',i:'shield',c:'#43B649',go:'svc:fin'},{n:'Income Tracker',i:'receipt',c:'#0B8F8F',go:'activity'},{n:'Shared Pay',i:'send',c:'#E5322A',go:'send'},{n:'Assets',i:'wallet',c:'#2E8B3A',go:'svc:fin'},{n:'Support Fund',i:'gift',c:'#E8572A',go:'svc:fin'},{n:'Standing Orders',i:'receipt',c:'#43B649',go:'pay'},{n:'Go Pay',i:'scan',c:'#6B6B2E',go:'pay'},{n:'Business Pot',i:'brief',c:'#8E5CE6',go:'svc:biz'},{n:'Banks & Partners',i:'cash',c:'#0A3D8F',go:'banks'},{n:'Quick Loan',i:'bolt',c:'#C79A00',go:'svc:fin'},{n:'Split Bill',i:'users',c:'#1B1B1B',go:'request'},{n:'Savings',i:'pig',c:'#C2255C',go:'savings'}];
+const FINS=[{n:'Ziidi Trader',mark:'ZT',i:'chart',c:'#176B45',go:'svc:fin'},{n:'Ziidi Invest',mark:'ZI',i:'pig',c:'#138A58',go:'svc:fin'},{n:'Ziidi MMF',mark:'Z',i:'shield',c:'#087A50',go:'svc:fin'},{n:'Fuliza',mark:'F',i:'bolt',c:'#D92332',go:'svc:fin'},{n:'M-Shwari',mark:'MS',i:'pig',c:'#1476B8',go:'svc:fin'},{n:'KCB M-PESA',mark:'KCB',i:'wallet',c:'#006B3F',go:'svc:fin'},{n:'Pochi',mark:'P',i:'brief',c:'#E26B24',go:'svc:biz'},{n:'M-PESA',mark:'M',i:'wallet',c:'#D92332',go:'svc:fin'},{n:'Income Tracker',i:'receipt',c:'#0B8F8F',go:'activity'},{n:'Shared Pay',i:'send',c:'#E5322A',go:'send'},{n:'Assets',i:'wallet',c:'#2E8B3A',go:'svc:fin'},{n:'Standing Orders',i:'receipt',c:'#43B649',go:'pay'},{n:'Go Pay',i:'scan',c:'#6B6B2E',go:'pay'},{n:'Banks & Partners',mark:'BANK',i:'cash',c:'#0A3D8F',go:'banks'},{n:'Split Bill',i:'users',c:'#1B1B1B',go:'request'},{n:'Savings',i:'pig',c:'#C2255C',go:'savings'}];
 const BUN={data:[{n:'250 MB',d:'24 hours',p:20,mb:250},{n:'1 GB',d:'1 hour boost',p:19,mb:1024},{n:'1.5 GB',d:'3 hours',p:50,mb:1536},{n:'5 GB',d:'7 days',p:300,mb:5120},{n:'20 GB',d:'30 days',p:1000,mb:20480}],
  voice:[{n:'50 min',d:'24 hours',p:51},{n:'200 min',d:'7 days',p:200},{n:'600 min',d:'30 days',p:500}],
  sms:[{n:'200 SMS',d:'24 hours',p:10},{n:'1000 SMS',d:'7 days',p:30},{n:'3000 SMS',d:'30 days',p:100}]};
@@ -225,7 +225,7 @@ V.home=()=>{
  const rec=[...new Map(S.tx.filter(t=>t.k==='sent').map(t=>[t.s,t])).values()].slice(0,5);
  const qa=[['send','Send Money','send'],['basket','Pay Merchant','pay'],['cash','Withdraw Cash','withdraw'],['pig','Savings Pots','savings'],['data','Buy Bundles','bundles'],['phone','Airtime Top Up','airtime'],['bolt','Pay Bills','svc:util'],['wifi','Home Wi-Fi','svc:util']];
  return `<div class="top"><button class="avatar" data-a="tab" data-v="profile" aria-label="Profile">${esc(S.name[0])}</button><div class="hello"><small>${g},</small><b>${esc(S.name)}</b></div><button class="round" data-a="go" data-v="notif" aria-label="Notifications">${ic('bell')}<i class="dot"></i></button><button class="round" data-a="go" data-v="search" aria-label="Search">${ic('search')}</button></div>
- <div><div class="cards" id="cards"><div class="bal"><small>my Wallet balance</small><div class="amt"><span>${hide?'Ksh ••••':'Ksh '+S.wallet.toLocaleString('en-KE',{minimumFractionDigits:2})}</span><button data-a="hide" aria-label="${hide?'Show':'Hide'} balance">${ic(hide?'eyeoff':'eye')}</button></div><div class="sub">Available credit: ${hide?'Ksh ••••':'Ksh '+S.credit.toLocaleString('en-KE',{minimumFractionDigits:2})}</div><button class="ghost" data-a="tab" data-v="activity">View Statements</button></div>
+ <div><div class="cards" id="cards"><div class="bal"><small>my Wallet balance</small><div class="amt"><span>${hide?'Ksh ••••':'Ksh '+S.wallet.toLocaleString('en-KE',{minimumFractionDigits:2})}</span><button data-a="hide" aria-label="${hide?'Show':'Hide'} balance">${ic(hide?'eyeoff':'eye')}</button></div><div class="sub">Available Fuliza KSh: ${hide?'••••':'Ksh '+S.credit.toLocaleString('en-KE',{minimumFractionDigits:2})}</div><button class="ghost" data-a="tab" data-v="activity">View Statements</button></div>
  <div class="bal"><small>My Balances</small><div class="two"><div><small>Airtime</small><b>${money(S.airtime).replace('Ksh ','Ksh. ')}</b></div><div><small>Data</small><b>${S.dataMB>=1024?(S.dataMB/1024).toFixed(2)+' GB':S.dataMB+' MBs'}</b></div></div><button class="ghost" data-a="go" data-v="balances">View All Balances</button></div></div>
  <div class="dots" style="margin-top:10px"><i class="on"></i><i></i></div></div>
  <section class="panel"><div class="row-h"><h2>Quick Actions</h2><button class="link" data-a="tab" data-v="services">View all ${ic('chev','')}</button></div><div class="grid4">${qa.map(([i,n,g])=>`<button class="qa" data-a="nav" data-g="${g}"><span class="i">${ic(i)}</span>${n}</button>`).join('')}</div></section>
@@ -236,7 +236,7 @@ V.home=()=>{
   <button class="slide s3" data-a="go" data-v="svc" data-k="evt"><b>Win airtime &amp; data in the weekend draw</b><small>Play now</small></button>
   <button class="slide s4" data-a="go" data-v="svc" data-k="evt"><b>Weekend tickets</b><small>Concerts, cinema and sports</small></button></div>
   <div class="dots" id="pdots" style="margin-top:10px"><i class="on"></i><i></i><i></i><i></i></div></section>
- <section class="panel"><div class="row-h"><h2>My Finances</h2><button class="link" data-a="go" data-v="svc" data-k="fin">View all ${ic('chev')}</button></div><div class="fin">${FINS.map(f=>`<button class="ft" data-a="nav" data-g="${f.go}"><span class="fc" style="background:${f.c}">${f.logo?`<img src="${f.logo}" alt="">`:ic(f.i)}</span>${f.n}</button>`).join('')}</div></section>
+ <section class="panel"><div class="row-h"><h2>My Finances</h2><button class="link" data-a="go" data-v="svc" data-k="fin">View all ${ic('chev')}</button></div><div class="fin">${FINS.map(f=>`<button class="ft" data-a="nav" data-g="${f.go}"><span class="fc brand-logo" style="background:${f.c}">${f.logo?`<img src="${f.logo}" alt="">`:f.mark?`<b>${f.mark}</b>`:ic(f.i)}</span>${f.n}</button>`).join('')}</div></section>
  <section class="panel"><div class="row-h"><h2>Entertainment</h2></div><div class="fin">${ENT.map((e,i)=>`<button class="ft" data-a="go" data-v="svc" data-k="ent${i}"><span class="fc sq" style="background:${e.c}">${e.logo?`<img src="${e.logo}" alt="">`:ic(e.i)}</span>${e.n}</button>`).join('')}</div></section>
  <section class="panel"><div class="row-h" style="margin-bottom:6px"><h2>Do more with my App</h2><button class="round" style="width:36px;height:36px;background:none" data-a="go" data-v="search" aria-label="Search services">${ic('search')}</button></div><p style="margin:0 0 14px;color:var(--muted);font-size:13px">Pay, book, learn and earn in one place.</p><div class="svc">${SVC.map(s=>`<button data-a="go" data-v="svc" data-k="${s.k}"><span class="st">${ic(s.i)}<b>${s.n}</b></span><span class="pcs">${s.p.slice(0,3).map((p,i)=>`<i style="background:${COL[(i+s.n.length)%6]}">${esc(p[0])}</i>`).join('')}</span></button>`).join('')}</div>
  <p style="text-align:center;color:var(--muted);margin:18px 0 10px">Can't find what you're looking for?</p><button class="primary" data-a="tab" data-v="services">Browse all services</button></section>
@@ -285,25 +285,25 @@ V.activity=()=>{const f=F.fil||'all',q=(F.q||'').toLowerCase();
  <div class="list" id="txl">${h||'<div class="empty">No transactions match.</div>'}</div>`};
 
 const FINANCIAL_PROVIDERS=[
- {name:'M-PESA',mark:'M',kind:'Mobile money',group:'Mobile money',detail:'Safaricom mobile-money ecosystem'},
- {name:'Airtel Money',mark:'AM',kind:'Mobile money',group:'Mobile money',detail:'Airtel mobile-money service'},
- {name:'KCB Bank',mark:'KCB',kind:'Bank',group:'Banks',detail:'Kenya Commercial Bank'},
- {name:'Equity Bank',mark:'E',kind:'Bank',group:'Banks',detail:'Equity banking services'},
- {name:'Co-operative Bank',mark:'CO-OP',kind:'Bank',group:'Banks',detail:'Co-operative Bank of Kenya'},
- {name:'NCBA',mark:'NCBA',kind:'Bank',group:'Banks',detail:'NCBA banking services'},
- {name:'Absa Bank',mark:'ABSA',kind:'Bank',group:'Banks',detail:'Absa Bank Kenya'},
- {name:'Stanbic Bank',mark:'SB',kind:'Bank',group:'Banks',detail:'Stanbic Bank Kenya'},
- {name:'DTB',mark:'DTB',kind:'Bank',group:'Banks',detail:'Diamond Trust Bank Kenya'},
- {name:'I&M Bank',mark:'I&M',kind:'Bank',group:'Banks',detail:'I&M Bank Kenya'},
- {name:'Family Bank',mark:'FB',kind:'Bank',group:'Banks',detail:'Family Bank Kenya'},
- {name:'M-Shwari',mark:'MS',kind:'Savings & credit',group:'Savings & credit',detail:'M-PESA-linked savings and credit service'},
- {name:'KCB M-PESA',mark:'KCB',kind:'Savings & credit',group:'Savings & credit',detail:'KCB and M-PESA financial service'},
- {name:'Fuliza',mark:'F',kind:'Credit',group:'Savings & credit',detail:'M-PESA overdraft service'},
- {name:'Ziidi',mark:'Z',kind:'Investment',group:'Investments',detail:'M-PESA investment service'},
- {name:'Pochi la Biashara',mark:'P',kind:'Business wallet',group:'Business',detail:'M-PESA business wallet'}
+ {name:'M-PESA',mark:'M',brand:'#D92332',kind:'Mobile money',group:'Mobile money',detail:'Safaricom mobile-money ecosystem'},
+ {name:'Airtel Money',mark:'AM',brand:'#E32636',kind:'Mobile money',group:'Mobile money',detail:'Airtel mobile-money service'},
+ {name:'KCB Bank',mark:'KCB',brand:'#007A3D',kind:'Bank',group:'Banks',detail:'Kenya Commercial Bank'},
+ {name:'Equity Bank',mark:'E',brand:'#D71920',kind:'Bank',group:'Banks',detail:'Equity banking services'},
+ {name:'Co-operative Bank',mark:'CO-OP',brand:'#007A3D',kind:'Bank',group:'Banks',detail:'Co-operative Bank of Kenya'},
+ {name:'NCBA',mark:'NCBA',brand:'#E21F2F',kind:'Bank',group:'Banks',detail:'NCBA banking services'},
+ {name:'Absa Bank',mark:'ABSA',brand:'#C8102E',kind:'Bank',group:'Banks',detail:'Absa Bank Kenya'},
+ {name:'Stanbic Bank',mark:'SB',brand:'#003DA5',kind:'Bank',group:'Banks',detail:'Stanbic Bank Kenya'},
+ {name:'DTB',mark:'DTB',brand:'#007A53',kind:'Bank',group:'Banks',detail:'Diamond Trust Bank Kenya'},
+ {name:'I&M Bank',mark:'I&M',brand:'#00A0DF',kind:'Bank',group:'Banks',detail:'I&M Bank Kenya'},
+ {name:'Family Bank',mark:'FB',brand:'#6A1B9A',kind:'Bank',group:'Banks',detail:'Family Bank Kenya'},
+ {name:'M-Shwari',mark:'MS',brand:'#1476B8',kind:'Savings & credit',group:'Savings & credit',detail:'M-PESA-linked savings and credit service'},
+ {name:'KCB M-PESA',mark:'KCB',brand:'#006B3F',kind:'Savings & credit',group:'Savings & credit',detail:'KCB and M-PESA financial service'},
+ {name:'Fuliza',mark:'F',brand:'#D92332',kind:'Credit',group:'Savings & credit',detail:'M-PESA overdraft service'},
+ {name:'Ziidi',mark:'Z',brand:'#087A50',kind:'Investment',group:'Investments',detail:'Ziidi Money Market Fund investment service'},
+ {name:'Pochi la Biashara',mark:'P',brand:'#E26B24',kind:'Business wallet',group:'Business',detail:'M-PESA business wallet'}
 ];
 V.services=()=>`<div class="top"><h1 style="font-size:24px;flex:1">Services</h1><button class="round" data-a="go" data-v="search" aria-label="Search">${ic('search')}</button></div><div class="svc">${SVC.map(s=>`<button data-a="go" data-v="svc" data-k="${s.k}">${ic(s.i)}${s.n}</button>`).join('')}</div>
- <section class="panel"><div class="row-h"><h2>Banks &amp; Financial Partners</h2><button class="link" data-a="go" data-v="banks">View all ${ic('chev')}</button></div><div class="bank-grid">${FINANCIAL_PROVIDERS.slice(0,6).map((p,i)=>`<button class="bank-card" data-a="bankinfo" data-i="${i}"><span class="bank-mark">${p.mark}</span><span><b>${p.name}</b><small>${p.kind}</small></span></button>`).join('')}</div><p class="provider-state">Provider directory only. No bank or mobile-money account is connected yet.</p></section>
+ <section class="panel"><div class="row-h"><h2>Banks &amp; Financial Partners</h2><button class="link" data-a="go" data-v="banks">View all ${ic('chev')}</button></div><div class="bank-grid">${FINANCIAL_PROVIDERS.slice(0,6).map((p,i)=>`<button class="bank-card" data-a="bankinfo" data-i="${i}"><span class="bank-mark" style="--brand:${p.brand||'#475569'}">${p.mark}</span><span><b>${p.name}</b><small>${p.kind}</small></span></button>`).join('')}</div><p class="provider-state">Provider directory only. No bank or mobile-money account is connected yet.</p></section>
  <section class="panel"><div class="row-h"><h2>Entertainment</h2></div><div class="list">${ENT.map((e,i)=>`<button class="item" data-a="go" data-v="svc" data-k="ent${i}"><span class="i">${ic(e.i)}</span><span class="t"><b>${e.n}</b></span>${ic('chev')}</button>`).join('')}</div></section>`;
 V.banks=()=>{const groups=['Mobile money','Banks','Savings & credit','Investments','Business'];return bar('Banks & Financial Partners')+`<p style="color:var(--muted);margin:0">Browse financial providers available in Kenya.</p>${groups.map(g=>{const items=FINANCIAL_PROVIDERS.map((p,i)=>({...p,index:i})).filter(p=>p.group===g);return items.length?`<section class="panel"><div class="row-h"><h2>${g}</h2></div><div class="bank-grid">${items.map(p=>`<button class="bank-card" data-a="bankinfo" data-i="${p.index}"><span class="bank-mark">${p.mark}</span><span><b>${p.name}</b><small>${p.kind}</small></span></button>`).join('')}</div></section>`:''}).join('')}<div class="provider-state">These are provider name/monogram marks for identification, not official logo artwork. Connections and transactions are not enabled until an authorized provider API is configured.</div>`};
 const svcFind=k=>SVC.find(s=>s.k===k)||(k.startsWith('ent')?ENT[+k.slice(3)]:null);
