@@ -70,6 +70,44 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .provider-state{font-size:11px;color:var(--muted);padding:9px 11px;border:1px dashed var(--line);border-radius:12px}
 
 /* Lipa na M-PESA screen translated from the supplied Tkinter layout */
+
+/* M-PESA home screen: faithful web translation of supplied Tkinter layout */
+.mpesa-home{display:flex;flex-direction:column;gap:14px;padding:0 0 86px;background:#0D0E0D;color:#fff;margin:-12px -16px 0;padding-inline:16px;min-height:calc(100vh - 90px)}
+.mpesa-top{display:flex;align-items:center;gap:12px;padding:4px 0 12px;background:#0D0E0D;border-bottom:0}
+.mpesa-avatar{width:40px;height:40px;border-radius:50%;background:#2B2D2C;border:1px solid #3F4241;position:relative;flex:none}
+.mpesa-avatar span{position:absolute;width:15px;height:15px;border-radius:50%;background:#9E9E9E;left:12px;top:6px}
+.mpesa-avatar:after{content:"";position:absolute;width:26px;height:15px;border-radius:14px 14px 8px 8px;background:#757575;left:6px;bottom:2px}
+.mpesa-avatar i{position:absolute;width:12px;height:12px;border-radius:50%;background:#25A847;border:2px solid #0D0E0D;right:-2px;bottom:-1px;z-index:1}
+.mpesa-greeting{flex:1;display:flex;flex-direction:column;gap:2px}.mpesa-greeting small{color:#D0D2D1;font-size:12px}.mpesa-greeting b{font-size:13px}
+.mpesa-round{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#191A19;border:1px solid #242625;color:#C8CAC9}
+.mpesa-balance-wrap{display:flex;gap:12px;overflow:hidden;min-height:184px}
+.mpesa-balance-card{flex:0 0 86%;min-width:0;position:relative;overflow:hidden;border:1px solid #2A2C2B;border-radius:16px;background:#1B1C1B;padding:20px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.mpesa-lines{position:absolute;right:0;top:0;width:110px;height:70px;opacity:.8;background:linear-gradient(32deg,transparent 49%,#222423 50%,transparent 51%),linear-gradient(32deg,transparent 49%,#222423 50%,transparent 51%);pointer-events:none}
+.mpesa-balance-title{font-size:13px;color:#2AB34B;z-index:1}
+.mpesa-amount{display:flex;align-items:center;gap:12px;z-index:1}.mpesa-amount strong{font-size:23px;letter-spacing:-.4px}.mpesa-amount button{color:#C8CAC9}
+.mpesa-fuliza{font-size:11px;color:#A6A8A7}
+.mpesa-statements{width:100%;margin-top:auto;padding:11px 8px;border:1px solid #25A847;border-radius:8px;background:#122618;color:#D8DAD9;font-size:12px;font-weight:700}
+.mpesa-peek{flex:0 0 56px;overflow:hidden;border:1px solid #2AB34B;border-radius:16px;background:#1B1C1B;padding:20px 10px;display:flex;flex-direction:column;gap:14px}
+.mpesa-peek b{font-size:12px;color:#2AB34B;white-space:nowrap}.mpesa-peek small{font-size:11px;color:#A6A8A7}.mpesa-peek strong{font-size:15px;white-space:nowrap}
+.mpesa-peek span{height:35px;border:1px solid #25A847;border-radius:9px;background:#122618}
+.mpesa-indicators{display:flex;justify-content:center;gap:7px;margin-top:-6px}.mpesa-indicators i{height:6px;width:12px;border-radius:5px;background:#343736}.mpesa-indicators i:first-child{width:20px;background:#25A847}
+.mpesa-quick{background:#1B1C1B;border:1px solid #2A2C2B;border-radius:16px;padding:18px 14px 20px}
+.mpesa-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.mpesa-section-head b{font-size:14px}.mpesa-section-head button{font-size:11px;color:#2AB34B;font-weight:700}
+.mpesa-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 4px}
+.mpesa-quick-grid button{display:flex;flex-direction:column;align-items:center;gap:7px;color:#E0E2E1;font-size:10px;line-height:1.3;text-align:center;min-width:0}
+.mpesa-quick-icon{width:48px;height:48px;border-radius:50%;background:#222423;border:1px solid #343736;color:#2AB34B;display:grid;place-items:center}
+.mpesa-quick-icon .ic{width:21px;height:21px}
+.mpesa-quick-icon.withdraw:after{content:"↓";color:#E53935;font-size:18px;margin-left:3px}
+.mpesa-quick-icon.pochi{background:#25A847;color:#fff}
+.mpesa-quick-icon.bundles:after{content:"M";position:absolute;color:#E53935;font-size:8px}
+.mpesa-frequents{height:54px;border:1px solid #2A2C2B;border-radius:14px;background:#1B1C1B;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:14px}
+.mpesa-explore{display:flex;flex-direction:column;gap:10px;font-size:14px}
+.mpesa-deal{height:120px;border-radius:16px;background:linear-gradient(110deg,#D45314 0%,#B83A18 58%,#8C2618 100%);padding:25px 22px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.mpesa-deal strong{font-size:15px;line-height:1.15}
+.mpesa-scan{position:fixed;z-index:8;bottom:calc(78px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:178px;height:52px;border:1px solid #2B4C34;border-radius:28px;background:#232624;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;font-weight:700;box-shadow:0 6px 24px #0008}
+.mpesa-qr-small{color:#2AB34B;font-size:23px}
+@media(max-width:360px){.mpesa-quick-grid{gap:18px 2px}.mpesa-quick-icon{width:44px;height:44px}.mpesa-balance-card{flex-basis:84%}}
+
 .lipa-tabs{display:flex;gap:4px;padding:4px;background:#1E1F1E;border:1px solid #262827;border-radius:14px;margin:4px 0 14px}
 .lipa-tabs button{flex:1;min-width:0;padding:11px 3px;border-radius:10px;color:#C4C6C5;font-size:11px;white-space:nowrap}
 .lipa-tabs button.on{background:#25A847;color:#fff;font-weight:700}
@@ -262,28 +300,18 @@ const txRow=t=>`<button class="item" data-a="receipt" data-id="${t.id}"><span cl
 
 const V={};
 V.home=()=>{
- const h=new Date().getHours(),g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
  const hide=S.hide;
- const rec=[...new Map(S.tx.filter(t=>t.k==='sent').map(t=>[t.s,t])).values()].slice(0,5);
- const qa=[['send','Send Money','send'],['basket','Pay Merchant','pay'],['cash','Withdraw Cash','withdraw'],['pig','Savings Pots','savings'],['data','Buy Bundles','bundles'],['phone','Airtime Top Up','airtime'],['bolt','Pay Bills','svc:util'],['wifi','Home Wi-Fi','svc:util']];
- return `<div class="top"><button class="avatar" data-a="tab" data-v="profile" aria-label="Profile">${esc(S.name[0])}</button><div class="hello"><small>${g},</small><b>${esc(S.name)}</b></div><button class="round" data-a="go" data-v="notif" aria-label="Notifications">${ic('bell')}<i class="dot"></i></button><button class="round" data-a="go" data-v="search" aria-label="Search">${ic('search')}</button></div>
- <div><div class="cards" id="cards"><div class="bal"><small>my Wallet balance</small><div class="amt"><span>${hide?'Ksh ••••':'Ksh '+S.wallet.toLocaleString('en-KE',{minimumFractionDigits:2})}</span><button data-a="hide" aria-label="${hide?'Show':'Hide'} balance">${ic(hide?'eyeoff':'eye')}</button></div><div class="sub">Available Fuliza KSh: ${hide?'••••':'Ksh '+S.credit.toLocaleString('en-KE',{minimumFractionDigits:2})}</div><button class="ghost" data-a="tab" data-v="activity">View Statements</button></div>
- <div class="bal"><small>My Balances</small><div class="two"><div><small>Airtime</small><b>${money(S.airtime).replace('Ksh ','Ksh. ')}</b></div><div><small>Data</small><b>${S.dataMB>=1024?(S.dataMB/1024).toFixed(2)+' GB':S.dataMB+' MBs'}</b></div></div><button class="ghost" data-a="go" data-v="balances">View All Balances</button></div></div>
- <div class="dots" style="margin-top:10px"><i class="on"></i><i></i></div></div>
- <section class="panel"><div class="row-h"><h2>Quick Actions</h2><button class="link" data-a="tab" data-v="services">View all ${ic('chev','')}</button></div><div class="grid4">${qa.map(([i,n,g])=>`<button class="qa" data-a="nav" data-g="${g}"><span class="i">${ic(i)}</span>${n}</button>`).join('')}</div></section>
- <section class="panel"><button class="fold" data-a="fold" aria-expanded="${S.expand}">Frequents<span style="transform:rotate(${S.expand?180:0}deg);display:flex">${ic('down')}</span></button>${S.expand?`<div class="chips" style="margin-top:12px">${rec.length?rec.map((t,i)=>`<button class="fav" data-a="sendto" data-p="${esc(t.s)}"><b style="background:${COL[i%6]}">${esc(t.t.replace('Sent to ','')[0])}</b><span>${esc(t.t.replace('Sent to ',''))}</span></button>`).join(''):'<div class="empty">Recent people and bills appear here.</div>'}</div>`:''}</section>
- <section><div class="promo" id="promo">
-  <button class="slide s1" data-a="go" data-v="bundles"><b>Watch ads, answer simple questions &amp; unlock rewards</b><small>Earn points you can spend on bundles</small></button>
-  <button class="slide s2" data-a="go" data-v="savings"><b>Save towards what matters</b><small>Create a savings pot in a minute</small></button>
-  <button class="slide s3" data-a="go" data-v="svc" data-k="evt"><b>Win airtime &amp; data in the weekend draw</b><small>Play now</small></button>
-  <button class="slide s4" data-a="go" data-v="svc" data-k="evt"><b>Weekend tickets</b><small>Concerts, cinema and sports</small></button></div>
-  <div class="dots" id="pdots" style="margin-top:10px"><i class="on"></i><i></i><i></i><i></i></div></section>
- <section class="panel"><div class="row-h"><h2>My Finances</h2><button class="link" data-a="go" data-v="svc" data-k="fin">View all ${ic('chev')}</button></div><div class="fin">${FINS.map(f=>`<button class="ft" data-a="nav" data-g="${f.go}"><span class="fc brand-logo" style="background:${f.c}">${f.logo?`<img src="${f.logo}" alt="">`:f.mark?`<b>${f.mark}</b>`:ic(f.i)}</span>${f.n}</button>`).join('')}</div></section>
- <section class="panel"><div class="row-h"><h2>Entertainment</h2></div><div class="fin">${ENT.map((e,i)=>`<button class="ft" data-a="go" data-v="svc" data-k="ent${i}"><span class="fc sq" style="background:${e.c}">${e.logo?`<img src="${e.logo}" alt="">`:ic(e.i)}</span>${e.n}</button>`).join('')}</div></section>
- <section class="panel"><div class="row-h" style="margin-bottom:6px"><h2>Do more with My One App</h2><button class="round" style="width:36px;height:36px;background:none" data-a="go" data-v="search" aria-label="Search services">${ic('search')}</button></div><p style="margin:0 0 14px;color:var(--muted);font-size:13px">Pay, book, learn and earn in one place.</p><div class="svc">${SVC.map(s=>`<button data-a="go" data-v="svc" data-k="${s.k}"><span class="st">${ic(s.i)}<b>${s.n}</b></span><span class="pcs">${s.p.slice(0,3).map((p,i)=>`<i style="background:${COL[(i+s.n.length)%6]}">${esc(p[0])}</i>`).join('')}</span></button>`).join('')}</div>
- <p style="text-align:center;color:var(--muted);margin:18px 0 10px">Can't find what you're looking for?</p><button class="primary" data-a="tab" data-v="services">Browse all services</button></section>
- <button class="scan" data-a="scan">${ic('scan')}Scan to pay</button>`};
-
+ const qa=[['send','Send\\nMoney','send'],['lipa','Lipa na\\nM-PESA','lipa'],['withdraw','Withdraw\\nMoney','withdraw'],['pochi','Pochi\\nWallet','pochi'],['bundles','Buy\\nBundles','bundles'],['airtime','Airtime\\nTop Up','airtime'],['tunukiwa','Tunukiwa\\nBundles','tunukiwa'],['internet','Home\\nInternet','internet']];
+ return `<div class="mpesa-home">
+ <header class="mpesa-top"><button class="mpesa-avatar" data-a="tab" data-v="profile" aria-label="Profile"><span></span><i></i></button><div class="mpesa-greeting"><small>Good afternoon,</small><b>👋</b></div><button class="mpesa-round" data-a="go" data-v="notif" aria-label="Notifications">${ic('bell')}</button><button class="mpesa-round" data-a="go" data-v="search" aria-label="Search">${ic('search')}</button></header>
+ <section class="mpesa-balance-wrap"><div class="mpesa-balance-card"><div class="mpesa-lines"></div><b class="mpesa-balance-title">M-PESA Balance</b><div class="mpesa-amount"><strong>${hide?'••••••••':'Ksh '+S.wallet.toLocaleString('en-KE',{minimumFractionDigits:2})}</strong><button data-a="hide" aria-label="Toggle balance visibility">${ic(hide?'eyeoff':'eye')}</button></div><div class="mpesa-fuliza">Available Fuliza: ${hide?'••••••':'Ksh '+S.credit.toLocaleString('en-KE',{minimumFractionDigits:2})}</div><button class="mpesa-statements" data-a="tab" data-v="activity">View Statements</button></div>
+ <div class="mpesa-peek"><b>My Balances</b><small>Airtime</small><strong>${hide?'••••':money(S.airtime).replace('Ksh ','Ksh. ')}</strong><span></span></div></section><div class="mpesa-indicators"><i></i><i></i></div>
+ <section class="mpesa-quick"><div class="mpesa-section-head"><b>Quick Actions</b><button data-a="tab" data-v="services">View all &gt;</button></div><div class="mpesa-quick-grid">${qa.map(([kind,label,key])=>`<button data-a="homeQuick" data-k="${key}"><span class="mpesa-quick-icon ${kind}">${kind==='send'?ic('send'):kind==='lipa'?ic('basket'):kind==='withdraw'?ic('cash'):kind==='pochi'?ic('wallet'):kind==='bundles'?ic('data'):kind==='airtime'?ic('phone'):kind==='tunukiwa'?ic('gift'):ic('wifi')}</span><span>${label.replace('\\n','<br>')}</span></button>`).join('')}</div></section>
+ <button class="mpesa-frequents" data-a="fold"><b>Frequents</b><span>${ic('down')}</span></button>
+ <section class="mpesa-explore"><b>Explore &amp; Discover Deals 🔥</b><div class="mpesa-deal"><strong>Watch Ads,</strong><strong>Simple Ques</strong><strong>Unlock Rewards</strong></div></section>
+ <button class="mpesa-scan" data-a="scanDemo"><span class="mpesa-qr-small">▦</span>Scan to pay</button>
+ </div>`;
+};
 V.send=()=>{const t=F.tab||'one';
  const favs=`<div><div class="row-h" style="margin-bottom:8px"><h2 style="font-size:15px">Favourites</h2></div><div class="chips"><button class="fav add" data-a="addfav"><b>${ic('plus')}</b><span>Add</span></button>${S.favs.map((f,i)=>`<button class="fav" data-a="pickfav" data-p="${f.p}"><b style="background:${COL[i%6]}">${esc(f.n[0])}</b><span>${esc(f.n)}</span></button>`).join('')}</div></div>`;
  const one=`${favs}${field('Recipient name',inp('recipientName','Enter recipient full name',F.recipientName))}${field('Enter phone number',inp('phone','07XX XXX XXX',F.phone,{tel:1}))}${field('Enter amount',inp('amt','0',F.amt,{num:1,suf:'Ksh'})+'<div class="hint" id="hint"></div>')}${methods()}<button class="primary" data-a="submitSend">Continue</button>
@@ -465,6 +493,8 @@ const A={
  tab:t=>tab(t.dataset.v),go:t=>go(t.dataset.v,{k:t.dataset.k,n:t.dataset.n,g:t.dataset.g}),
  nav(t){const g=t.dataset.g;if(g.startsWith('svc:'))go('svc',{k:g.slice(4)});else go(g)},
  hide(){S.hide=!S.hide;render()},fold(){S.expand=!S.expand;render()},
+ homeQuick(t){const k=t.dataset.k;if(k==='lipa')go('pay',{tab:'till'});else if(k==='send')go('send',{tab:'one'});else if(k==='withdraw')go('withdraw');else if(k==='pochi')go('send',{tab:'pochi'});else if(k==='bundles'||k==='tunukiwa')go('bundles',{tab:'data'});else if(k==='airtime')go('airtime',{who:'own'});else if(k==='internet')go('svc',{k:'util'})},
+ scanDemo(){toast('Opening QR scanner')},
  theme(){const d=document.documentElement,dark=(d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';d.dataset.theme=dark?'light':'dark';render()},
  meth(t){F.method=t.dataset.m;document.querySelectorAll('.meth button').forEach(b=>b.classList.toggle('on',b===t))},
  lipaMethod(t){F.method=t.dataset.m;document.querySelectorAll('.lipa-method').forEach(b=>{const on=b===t;b.classList.toggle('on',on);const c=b.querySelector('.lipa-check');if(c)c.textContent=on?'✓':''})},
