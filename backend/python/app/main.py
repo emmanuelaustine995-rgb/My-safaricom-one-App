@@ -91,3 +91,29 @@ def login(body: LoginRequest):
 @app.get("/api/auth/me")
 def me(user=Depends(current_user)):
     return {"user": user}
+
+
+@app.get("/api/wallet")
+def wallet_summary(user=Depends(current_user)):
+    with db_connection() as conn:
+        wallet = conn.execute(
+            "SELECT id, currency, balance_minor, created_at FROM wallets WHERE user_id=%s",
+            (user["id"],),
+        ).fetchone()
+    if wallet is None:
+        raise HTTPException(status_code=404, detail="Wallet not found")
+    return {"wallet": wallet}
+
+@app.get("/api/wallet/transactions")
+def wallet_transactions(user=Depends(current_user), limit: int = 20, offset: int = 0):
+    if limit < 1 or limit > 100 or offset < 0:
+        raise HTTPException(status_code=422, detail="Use limit 1-100 and a non-negative offset")
+    with db_connection() as conn:
+        wallet = conn.execute("SELECT id FROM wallets WHERE user_id=%s", (user["id"],)).fetchone()
+        if wallet is None:
+            raise HTTPException(status_code=404, detail="Wallet not found")
+        rows = conn.execute(
+            "SELECT id, direction, amount_minor, status, reference, description, created_at FROM ledger_transactions WHERE wallet_id=%s ORDER BY created_at DESC, id DESC LIMIT %s OFFSET %s",
+            (wallet["id"], limit, offset),
+        ).fetchall()
+    return {"transactions": rows, "limit": limit, "offset": offset}
