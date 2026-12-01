@@ -246,13 +246,14 @@ V.send=()=>{const t=F.tab||'one';
  const favs=`<div><div class="row-h" style="margin-bottom:8px"><h2 style="font-size:15px">Favourites</h2></div><div class="chips"><button class="fav add" data-a="addfav"><b>${ic('plus')}</b><span>Add</span></button>${S.favs.map((f,i)=>`<button class="fav" data-a="pickfav" data-p="${f.p}"><b style="background:${COL[i%6]}">${esc(f.n[0])}</b><span>${esc(f.n)}</span></button>`).join('')}</div></div>`;
  const one=`${favs}${field('Enter phone number',inp('phone','07XX XXX XXX',F.phone,{tel:1}))}${field('Enter amount',inp('amt','0',F.amt,{num:1,suf:'Ksh'})+'<div class="hint" id="hint"></div>')}${methods()}<button class="primary" data-a="submitSend">Continue</button>
   <div class="grid4" style="grid-template-columns:repeat(3,1fr)"><button class="qa" data-a="tabk" data-k="many"><span class="i">${ic('users')}</span>Send to Many</button><button class="qa" data-a="go" data-v="request"><span class="i">${ic('request')}</span>Request Money</button><button class="qa" data-a="go" data-v="savings"><span class="i">${ic('pig')}</span>Save</button></div>`;
+ const pochi=`${favs}${field('Enter Pochi la Biashara phone number',inp('phone','07XX XXX XXX',F.phone,{tel:1}))}${field('Enter amount',inp('amt','0',F.amt,{num:1,suf:'Ksh'})+'<div class="hint" id="hint"></div>')}${methods()}<button class="primary" data-a="submitSend">Continue</button>`;
  F.rows=F.rows||[{p:'',a:''},{p:'',a:''}];
  const many=`<div class="form">${F.rows.map((r,i)=>`<div class="panel" style="display:grid;gap:10px"><b>Recipient ${i+1}</b>${inp('rp'+i,'Phone number',r.p,{tel:1})}${inp('ra'+i,'Amount',r.a,{num:1,suf:'Ksh'})}</div>`).join('')}<button class="second" data-a="addrow">${'+ Add recipient'}</button><div class="hint" id="hint"></div>${methods()}<button class="primary" data-a="submitMany">Continue</button></div>`;
- return bar('Send Money')+tabs([['one','Mobile number'],['many','Send to many']],t,'tabk')+`<div class="form">${t==='one'?one:many}</div>`};
+ return bar('Send Money')+tabs([['one','Mobile number'],['pochi','Pochi la Biashara'],['many','Send to many']],t,'tabk')+`<div class="form">${t==='one'?one:t==='pochi'?pochi:many}</div>`};
 
 V.pay=()=>{const t=F.tab||'till';
- const body=t==='till'?`${field('Till number',inp('till','Enter till number',F.till,{tel:1}))}${field('Amount',inp('amt','0',F.amt,{num:1,suf:'Ksh'}))}`:`${field('Business number',inp('biz','e.g. 888880',F.biz,{tel:1}))}${field('Account number',inp('acc','Enter account number',F.acc))}${field('Amount',inp('amt','0',F.amt,{num:1,suf:'Ksh'}))}`;
- return bar('Pay')+tabs([['till','Buy goods'],['bill','Paybill']],t,'tabk')+`<div class="form">${body}${methods()}<button class="primary" data-a="submitPay">Continue</button><button class="second" data-a="scan">${'Scan a code'}</button></div>`};
+ const body=t==='till'?`${field('Till number',inp('till','Enter till number',F.till,{tel:1}))}${field('Amount',inp('amt','0',F.amt,{num:1,suf:'Ksh'}))}`:t==='pochi'?`${field('Pochi la Biashara phone number',inp('phone','07XX XXX XXX',F.phone,{tel:1}))}${field('Amount',inp('amt','0',F.amt,{num:1,suf:'Ksh'}))}`:`${field('Business number',inp('biz','e.g. 888880',F.biz,{tel:1}))}${field('Account number',inp('acc','Enter account number',F.acc))}${field('Amount',inp('amt','0',F.amt,{num:1,suf:'Ksh'}))}`;
+ return bar('Lipa na M-PESA')+tabs([['till','Buy Goods'],['bill','Paybill'],['pochi','Pochi la Biashara']],t,'tabk')+`<div class="form">${body}${methods()}<button class="primary" data-a="submitPay">Continue</button><button class="second" data-a="scan">${'Scan a code'}</button></div>`};
 
 V.withdraw=()=>bar('Withdraw Cash')+`<div class="form">${field('Agent number',inp('agent','Enter agent number',F.agent,{tel:1}))}${field('Amount',inp('amt','0',F.amt,{num:1,suf:'Ksh'}))}<div class="hint" id="hint">Withdrawals come from your wallet only.</div><button class="primary" data-a="submitWd">Continue</button></div>`;
 
@@ -384,7 +385,7 @@ const A={
  meth(t){F.method=t.dataset.m;document.querySelectorAll('.meth button').forEach(b=>b.classList.toggle('on',b===t))},
  acc(t){F.open=F.open===t.dataset.k?null:t.dataset.k;render()},
  recharge(t){go(t.dataset.g,t.dataset.t?{tab:t.dataset.t}:{})},
- tabk(t){const k=t.dataset.k;F.tab=k;const keep={method:F.method,tab:k,rows:F.rows};F=keep;render()},
+ tabk(t){const k=t.dataset.k;F=Object.assign({},F,{tab:k});render()},
  who(t){F.who=t.dataset.k;render()},
  quick(t){F.amt=t.dataset.v;$('#f-amt').value=t.dataset.v},
  fil(t){F.fil=t.dataset.k;render()},
@@ -397,15 +398,17 @@ const A={
  addrow(){F.rows.push({p:'',a:''});render()},
  addfav(){sheet(`<h2>Add favourite</h2>${field('Name',inp('fn','Name'))}${field('Phone number',inp('fp','07XX XXX XXX',''  ,{tel:1}))}<div class="err" id="err"></div><button class="primary" data-a="savefav">Save</button>`)},
  savefav(){const n=$('#f-fn').value.trim(),p=$('#f-fp').value;if(!n||!phoneOK(p)){$('#err').textContent='Enter a name and a valid phone number.';return}S.favs.push({n,p:p.replace(/\s/g,'')});closeSheet();render();toast('Favourite added')},
- submitSend(){if(!need(phoneOK(F.phone||''),'Enter a valid phone number'))return;const a=+F.amt,m=F.method||'wallet',f=fee(a),nm=(S.favs.find(x=>x.p.replace(/\s/g,'')===String(F.phone).replace(/\s/g,''))||{}).n||fmtPhone(F.phone);
-  review({title:'Confirm send',rows:[['To',nm],['Number',fmtPhone(F.phone)]],amt:a,fee:f,method:m,done:'Money sent',tx:[{k:'sent',t:'Sent to '+nm,s:fmtPhone(F.phone),a:-a,f}]})},
+ submitSend(){if(!need(phoneOK(F.phone||''),'Enter a valid phone number'))return;const a=+F.amt,m=F.method||'wallet',f=fee(a),nm=(S.favs.find(x=>x.p.replace(/\s/g,'')===String(F.phone).replace(/\s/g,''))||{}).n||fmtPhone(F.phone),pochi=F.tab==='pochi';
+  review({title:pochi?'Confirm Pochi la Biashara payment':'Confirm send',rows:[[pochi?'Pochi phone number':'To',nm],['Number',fmtPhone(F.phone)]],amt:a,fee:f,method:m,done:pochi?'Pochi payment made':'Money sent',tx:[{k:'sent',t:(pochi?'Pochi payment to ':'Sent to ')+nm,s:fmtPhone(F.phone),a:-a,f}]})},
  submitMany(){const rs=F.rows.filter(r=>r.p||r.a);if(!need(rs.length>0,'Add at least one recipient'))return;
   for(const r of rs)if(!need(phoneOK(r.p)&&+r.a>0,'Check each phone number and amount'))return;
   const t=rs.reduce((s,r)=>s+(+r.a),0),f=rs.reduce((s,r)=>s+fee(+r.a),0);
   review({title:'Send to '+rs.length+' people',rows:rs.map(r=>[fmtPhone(r.p),money(+r.a)]),amt:t,fee:f,method:F.method||'wallet',done:'Money sent',tx:rs.map(r=>({k:'sent',t:'Sent to '+fmtPhone(r.p),s:'Group send',a:-(+r.a),f:fee(+r.a)}))})},
  submitPay(){const a=+F.amt,m=F.method||'wallet';
   if((F.tab||'till')==='till'){if(!need(/^\d{5,7}$/.test(F.till||''),'Enter a valid till number'))return;
-   review({title:'Confirm payment',rows:[['Till',F.till]],amt:a,method:m,done:'Payment made',tx:[{k:'paid',t:'Paid Till '+F.till,s:'Till '+F.till,a:-a,f:0}]})}
+   review({title:'Confirm Buy Goods payment',rows:[['Till',F.till]],amt:a,method:m,done:'Payment made',tx:[{k:'paid',t:'Paid Till '+F.till,s:'Till '+F.till,a:-a,f:0}]})}
+  else if(F.tab==='pochi'){if(!need(phoneOK(F.phone||''),'Enter a valid Pochi phone number'))return;
+   review({title:'Confirm Pochi la Biashara payment',rows:[['Pochi phone number',fmtPhone(F.phone)]],amt:a,method:m,done:'Pochi payment made',tx:[{k:'paid',t:'Paid Pochi la Biashara',s:fmtPhone(F.phone),a:-a,f:0}]})}
   else{if(!need(/^\d{5,7}$/.test(F.biz||'')&&(F.acc||'').trim(),'Enter business and account numbers'))return;
    review({title:'Confirm bill payment',rows:[['Business no.',F.biz],['Account',F.acc]],amt:a,method:m,done:'Bill paid',tx:[{k:'paid',t:'Paid Business '+F.biz,s:'Paybill '+F.biz+' · Acc '+F.acc,a:-a,f:0}]})}},
  submitWd(){if(!need(/^\d{5,6}$/.test(F.agent||''),'Enter a valid agent number'))return;const a=+F.amt,f=Math.round(a*0.011);
