@@ -1,4 +1,5 @@
 from typing import Annotated
+import json
 from uuid import uuid4
 import jwt
 import psycopg
@@ -193,3 +194,190 @@ def create_transfer(body: TransferRequest, user=Depends(current_user)):
         return {"transfer": {"reference": reference, "amount_minor": body.amount_minor, "status": "posted"}, "replayed": False}
     except psycopg.errors.UniqueViolation:
         raise HTTPException(status_code=409, detail="This transfer request was already submitted; check transaction history")
+
+
+# Daraja sandbox STK Push. Payment callbacks are recorded but never credit a wallet
+# until a later reconciliation step verifies the transaction with Safaricom.
+import base64
+from datetime import datetime, timezone
+import httpx
+from fastapi import Request
+
+class MpesaStkRequest(BaseModel):
+    phone: str = Field(min_length=8, max_length=20)
+    amount_kes: int = Field(gt=0, le=150000)
+    account_reference: str = Field(default="WALLET", min_length=1, max_length=12)
+    description: str = Field(default="Wallet top up", min_length=1, max_length=120)
+
+def _daraja_config():
+    values = (
+        settings.daraja_consumer_key,
+        settings.daraja_consumer_secret,
+        settings.daraja_shortcode,
+        settings.daraja_passkey,
+        settings.daraja_callback_url,
+    )
+    if not all(values):
+        raise HTTPException(status_code=503, detail="Daraja sandbox is not fully configured")
+    if settings.daraja_environment.lower() != "sandbox":
+        raise HTTPException(status_code=503, detail="This build is locked to Daraja sandbox")
+    if not settings.daraja_callback_url.startswith("https://"):
+        raise HTTPException(status_code=503, detail="Daraja callback URL must use public HTTPS")
+    return "https://sandbox.safaricom.co.ke"
+
+async def _daraja_access_token(base_url: str) -> str:
+    auth = (settings.daraja_consumer_key, settings.daraja_consumer_secret)
+    try:
+        async with httpx.AsyncClient(timeout=20) as client:
+            response = await client.get(
+                f"{base_url}/oauth/v1/generate",
+                params={"grant_type": "client_credentials"},
+                auth=auth,
+            )
+            response.raise_for_status()
+            token = response.json().get("access_token")
+            if not token:
+                raise HTTPException(status_code=502, detail="Daraja did not return an access token")
+            return token
+    except httpx.HTTPError:
+        raise HTTPException(status_code=502, detail="Could not authenticate with Daraja sandbox")
+
+@app.post("/api/payments/mpesa/stk-push", status_code=202)
+async def mpesa_stk_push(body: MpesaStkRequest, user=Depends(current_user)):
+    base_url = _daraja_config()
+    try:
+        phone = normalize_phone(body.phone)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    timestamp = datetime.now(timezone.utc).astimezone().strftime("%Y%m%d%H%M%S")
+    password = base64.b64encode(
+        f"{settings.daraja_shortcode}{settings.daraja_passkey}{timestamp}".encode()
+    ).decode()
+    reference = "W" + uuid4().hex[:11].upper()
+
+    with db_connection() as conn:
+        with conn.transaction():
+            wallet = conn.execute("SELECT id FROM wallets WHERE user_id=%s", (user["id"],)).fetchone()
+            if wallet is None:
+                raise HTTPException(status_code=404, detail="Wallet not found")
+            payment = conn.execute(
+                """INSERT INTO mpesa_stk_payments
+                   (user_id,wallet_id,merchant_reference,phone_e164,amount_kes,status)
+                   VALUES (%s,%s,%s,%s,%s,'initiating')
+                   RETURNING id, merchant_reference, status, created_at""",
+                (user["id"], wallet["id"], reference, phone, body.amount_kes),
+            ).fetchone()
+
+    try:
+        token = await _daraja_access_token(base_url)
+        payload = {
+            "BusinessShortCode": settings.daraja_shortcode,
+            "Password": password,
+            "Timestamp": timestamp,
+            "TransactionType": settings.daraja_transaction_type,
+            "Amount": body.amount_kes,
+            "PartyA": phone,
+            "PartyB": settings.daraja_shortcode,
+            "PhoneNumber": phone,
+            "CallBackURL": settings.daraja_callback_url,
+            "AccountReference": body.account_reference,
+            "TransactionDesc": body.description,
+        }
+        async with httpx.AsyncClient(timeout=30) as client:
+            response = await client.post(
+                f"{base_url}/mpesa/stkpush/v1/processrequest",
+                json=payload,
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            response.raise_for_status()
+            result = response.json()
+    except HTTPException:
+        with db_connection() as conn:
+            conn.execute("UPDATE mpesa_stk_payments SET status='request_failed' WHERE id=%s", (payment["id"],))
+        raise
+    except (httpx.HTTPError, ValueError):
+        with db_connection() as conn:
+            conn.execute("UPDATE mpesa_stk_payments SET status='request_failed' WHERE id=%s", (payment["id"],))
+        raise HTTPException(status_code=502, detail="Daraja sandbox STK request failed")
+
+    if str(result.get("ResponseCode", "")) != "0" or not result.get("CheckoutRequestID"):
+        with db_connection() as conn:
+            conn.execute(
+                "UPDATE mpesa_stk_payments SET status='request_failed', provider_response=%s WHERE id=%s",
+                (json.dumps(result), payment["id"]),
+            )
+        raise HTTPException(status_code=502, detail=result.get("ResponseDescription", "Daraja rejected the STK request"))
+
+    with db_connection() as conn:
+        conn.execute(
+            """UPDATE mpesa_stk_payments
+               SET status='pending', merchant_request_id=%s, checkout_request_id=%s,
+                   provider_response=%s
+               WHERE id=%s""",
+            (result.get("MerchantRequestID"), result["CheckoutRequestID"], json.dumps(result), payment["id"]),
+        )
+    return {
+        "status": "pending",
+        "message": result.get("CustomerMessage", "STK request accepted; complete the prompt on your phone."),
+        "merchant_reference": reference,
+        "checkout_request_id": result["CheckoutRequestID"],
+        "note": "A successful request response is not proof of payment. Await callback and reconciliation.",
+    }
+
+@app.post("/api/payments/mpesa/callback")
+async def mpesa_callback(request: Request):
+    # Public endpoint required by Daraja. Correlate to a previously created checkout ID.
+    try:
+        payload = await request.json()
+        callback = payload["Body"]["stkCallback"]
+        checkout_id = callback["CheckoutRequestID"]
+        result_code = int(callback["ResultCode"])
+    except (ValueError, KeyError, TypeError):
+        raise HTTPException(status_code=400, detail="Invalid Daraja callback payload")
+
+    metadata = {}
+    for item in callback.get("CallbackMetadata", {}).get("Item", []):
+        if isinstance(item, dict) and item.get("Name"):
+            metadata[item["Name"]] = item.get("Value")
+
+    with db_connection() as conn:
+        with conn.transaction():
+            payment = conn.execute(
+                "SELECT id, status FROM mpesa_stk_payments WHERE checkout_request_id=%s FOR UPDATE",
+                (checkout_id,),
+            ).fetchone()
+            if payment is None:
+                # Unknown callbacks are not allowed to create or credit payments.
+                return {"ResultCode": 0, "ResultDesc": "Callback received; no matching pending payment"}
+            if payment["status"] in ("callback_success", "callback_failed"):
+                return {"ResultCode": 0, "ResultDesc": "Duplicate callback already recorded"}
+            status = "callback_success" if result_code == 0 else "callback_failed"
+            conn.execute(
+                """UPDATE mpesa_stk_payments
+                   SET status=%s, result_code=%s, result_description=%s,
+                       mpesa_receipt_number=%s, callback_metadata=%s, callback_payload=%s,
+                       callback_received_at=now()
+                   WHERE id=%s""",
+                (
+                    status, result_code, callback.get("ResultDesc", ""),
+                    metadata.get("MpesaReceiptNumber"), json.dumps(metadata),
+                    json.dumps(payload), payment["id"],
+                ),
+            )
+    return {"ResultCode": 0, "ResultDesc": "Callback recorded"}
+
+@app.get("/api/payments/mpesa/{merchant_reference}")
+def mpesa_payment_status(merchant_reference: str, user=Depends(current_user)):
+    with db_connection() as conn:
+        payment = conn.execute(
+            """SELECT merchant_reference, amount_kes, phone_e164, status,
+                      result_code, result_description, mpesa_receipt_number,
+                      created_at, callback_received_at
+               FROM mpesa_stk_payments
+               WHERE merchant_reference=%s AND user_id=%s""",
+            (merchant_reference, user["id"]),
+        ).fetchone()
+    if payment is None:
+        raise HTTPException(status_code=404, detail="Payment request not found")
+    return {"payment": payment, "wallet_credited": False,
+            "note": "Sandbox callback is recorded for testing; no wallet balance is credited by this endpoint."}
