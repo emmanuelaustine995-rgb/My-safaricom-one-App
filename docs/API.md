@@ -33,6 +33,22 @@ Login JSON:
 
 Send the returned token as `Authorization: Bearer <access_token>` for protected endpoints.
 
+
+- `POST /api/wallet/transfers` — demo-only internal wallet transfer. It debits and credits two wallets in one PostgreSQL transaction and requires a caller-supplied idempotency key.
+
+Transfer JSON (amount is in KES minor units, so 10000 means KSh 100.00):
+
+```json
+{
+  "recipient_phone": "0712345678",
+  "amount_minor": 10000,
+  "idempotency_key": "a-unique-request-id-123",
+  "description": "Demo transfer"
+}
+```
+
+The transfer endpoint is an internal ledger simulation only. It does not move M-Pesa funds or communicate with Safaricom.
+
 ## Current limitations
 
 This is an early development foundation. The balance and transaction endpoints are read-only. No transfer, deposit, withdrawal, M-Pesa STK, callback, reconciliation, OTP, or production admin operation is implemented yet. Do not load real money or use real customer data. Payment integration requires authorized provider access, sandbox testing, signed callback verification, idempotency, reconciliation, and independent security review.
