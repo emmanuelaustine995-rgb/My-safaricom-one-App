@@ -34,3 +34,17 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+
+CREATE TABLE IF NOT EXISTS wallet_transfers (
+    id BIGSERIAL PRIMARY KEY,
+    sender_wallet_id BIGINT NOT NULL REFERENCES wallets(id),
+    recipient_wallet_id BIGINT NOT NULL REFERENCES wallets(id),
+    amount_minor BIGINT NOT NULL CHECK (amount_minor > 0),
+    status TEXT NOT NULL DEFAULT 'posted' CHECK (status IN ('posted','reversed')),
+    idempotency_key TEXT NOT NULL,
+    reference TEXT NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK (sender_wallet_id <> recipient_wallet_id),
+    UNIQUE (sender_wallet_id, idempotency_key)
+);
