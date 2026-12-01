@@ -37,7 +37,18 @@ async def send_sms(recipient: str, message: str) -> dict:
                 result = response.json()
             except ValueError:
                 result = {"provider_response": response.text[:500]}
-            return {"accepted": True, "provider": "talksasa", "result": result}
+            # TalkSasa can return an application-level failure in an HTTP 200 response.
+            # Never report success unless the gateway explicitly accepts the request.
+            if isinstance(result, dict):
+                code = str(result.get("responseCode", result.get("response_code", "")))
+                provider_status = result.get("status")
+                if provider_status is False or (code and code not in ("0200", "0201")):
+                    reason = str(result.get("message", "SMS request was not accepted"))[:240]
+                    raise HTTPException(status_code=502, detail=f"TalkSasa did not accept the SMS: {reason}")
+                if provider_status is True or code in ("0200", "0201"):
+                    return {"accepted": True, "provider": "talksasa", "message_id": result.get("messageId") or result.get("message_id"), "result": result}
+            # An unrecognised response is not proof that the provider queued the SMS.
+            raise HTTPException(status_code=502, detail="TalkSasa returned an unrecognised response; check its API response format")
     except httpx.HTTPStatusError as exc:
         # Do not expose the API token or raw request headers in logs/responses.
         raise HTTPException(
