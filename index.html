@@ -437,9 +437,9 @@ V.pay=()=>{F.method='mpesa';const t=F.tab||'till';
  const qr='<span class="lipa-icon qr"><i></i><i></i><i></i><i></i></span>';
  const search='<span class="lipa-icon search"></span>';
  const contact='<span class="lipa-icon contact">♙</span>';
- const body=t==='till'?field('Enter till number',`<div class="lipa-input"><input id="f-till" data-f="till" inputmode="numeric" placeholder="Enter till number" value="${esc(F.till||'')}">${qr}</div>`)+field('Enter amount',`<div class="lipa-input"><input id="f-amt" data-f="amt" inputmode="decimal" placeholder="0" value="${esc(F.amt||'')}"><span class="lipa-ksh">Ksh</span></div>`)+`<div class="lipa-balance">Balance: Ksh ******* </div>`
- :t==='bill'?field('Enter paybill',`<div class="lipa-input"><input id="f-paybill" data-f="paybill" inputmode="numeric" placeholder="Enter paybill" value="${esc(F.paybill||'')}">${search}<span class="lipa-separator"></span>${qr}</div>`)+field('Enter account number',`<div class="lipa-input"><input id="f-account" data-f="account" placeholder="Enter account number" value="${esc(F.account||'')}"></div>`)+field('Enter amount',`<div class="lipa-input"><input id="f-amt" data-f="amt" inputmode="decimal" placeholder="0" value="${esc(F.amt||'')}"><span class="lipa-ksh">Ksh</span></div>`)+`<div class="lipa-balance">Balance: Ksh ******* - Fuliza: ******* </div>`
- :field('Enter Phone Number',`<div class="lipa-input"><input id="f-phone" data-f="phone" inputmode="tel" placeholder="Enter Phone Number" value="${esc(F.phone||'')}">${contact}</div>`)+field('Enter Amount',`<div class="lipa-input"><input id="f-amt" data-f="amt" inputmode="decimal" placeholder="0" value="${esc(F.amt||'')}"><span class="lipa-ksh">Ksh</span></div>`)+`<div style="height:14px"></div>`;
+  const body=t==='till'?field('Enter till number',`<div class="lipa-input"><input id="f-till" data-f="till" inputmode="numeric" placeholder="Enter till number" value="${esc(F.till||'')}">${qr}</div>`)+field('Business name',`<div class="lipa-input"><input id="f-merchantName" data-f="merchantName" placeholder="Enter business name" value="${esc(F.merchantName||'')}"></div>`)+field('Enter amount',`<div class="lipa-input"><input id="f-amt" data-f="amt" inputmode="decimal" placeholder="0" value="${esc(F.amt||'')}"><span class="lipa-ksh">Ksh</span></div>`)+`<div class="lipa-balance">Balance: Ksh ******* </div>`
+  :t==='bill'?field('Enter paybill',`<div class="lipa-input"><input id="f-paybill" data-f="paybill" inputmode="numeric" placeholder="Enter paybill" value="${esc(F.paybill||'')}">${search}<span class="lipa-separator"></span>${qr}</div>`)+field('Enter account number',`<div class="lipa-input"><input id="f-account" data-f="account" placeholder="Enter account number" value="${esc(F.account||'')}"></div>`)+field('Business name',`<div class="lipa-input"><input id="f-merchantName" data-f="merchantName" placeholder="Enter business name" value="${esc(F.merchantName||'')}"></div>`)+field('Enter amount',`<div class="lipa-input"><input id="f-amt" data-f="amt" inputmode="decimal" placeholder="0" value="${esc(F.amt||'')}"><span class="lipa-ksh">Ksh</span></div>`)+`<div class="lipa-balance">Balance: Ksh ******* - Fuliza: ******* </div>`
+  :field('Enter Phone Number',`<div class="lipa-input"><input id="f-phone" data-f="phone" inputmode="tel" placeholder="Enter Phone Number" value="${esc(F.phone||'')}">${contact}</div>`)+field('Recipient name',`<div class="lipa-input"><input id="f-merchantName" data-f="merchantName" placeholder="Enter recipient name" value="${esc(F.merchantName||'')}"></div>`)+field('Enter Amount',`<div class="lipa-input"><input id="f-amt" data-f="amt" inputmode="decimal" placeholder="0" value="${esc(F.amt||'')}"><span class="lipa-ksh">Ksh</span></div>`)+`<div style="height:14px"></div>`;
  const specs=t==='pochi'?[['mpesa','M-PESA','Bal. Ksh. 0.0','mpesa'],['shiriki','Shiriki Pay','Select','shiriki']]:[['mpesa','M-PESA','Ksh. *******','mpesa'],['bonga','Bonga Points','Ksh. 2','bonga'],['shiriki','Shiriki Pay','Select','shiriki']];
  const cards=specs.map(([key,title,sub,kind])=>`<button class="lipa-method ${F.method===key?'on':''}" data-a="lipaMethod" data-m="${key}"><span class="lipa-check">${F.method===key?'✓':''}</span><span class="lipa-brand ${kind}">${kind==='mpesa'?'':kind==='bonga'?'◉':'S'}</span><b>${title}</b><small>${sub}</small></button>`).join('');
  return bar('Lipa na M-PESA')+`<div class="lipa-tabs">${[['till','Buy Goods'],['bill','Paybill'],['pochi','Pochi la Bi...']].map(([k,n])=>`<button class="${t===k?'on':''}" data-a="tabk" data-k="${k}">${n}</button>`).join('')}</div>
@@ -670,31 +670,33 @@ const A={
   for(const r of rs)if(!need(phoneOK(r.p)&&+r.a>0,'Check each phone number and amount'))return;
   const t=rs.reduce((s,r)=>s+(+r.a),0),f=rs.reduce((s,r)=>s+fee(+r.a),0);
   review({title:'Send to '+rs.length+' people',rows:rs.map(r=>[fmtPhone(r.p),money(+r.a)]),amt:t,fee:f,method:F.method||'wallet',done:'Money sent',tx:rs.map(r=>({k:'sent',t:'Sent to '+fmtPhone(r.p),s:'Group send',a:-(+r.a),f:fee(+r.a)}))})},
- submitPay(){const a=Number(F.amt),selected=F.method||'mpesa',m=selected==='mpesa'?'wallet':selected==='bonga'?'points':'partner',tab=F.tab||'till';
-  if(!need(Number.isFinite(a)&&a>0,'Enter a valid amount'))return;
-  let meta,rows,tx;
-  if(tab==='till'){
-   if(!need((F.till||'').trim(),'Enter till number'))return;
-   const code=F.till.trim(),recipient='EMMANUEL BINGWA BUNDLES';
-   meta={recipient,detail1:'Till number: '+code,detail2:null,initials:'EB',isTill:true};
-   rows=[['Till number',code]];
-   tx={k:'paid',t:'Buy Goods · Till '+code,s:recipient,a:-a,f:0};
-  }else if(tab==='pochi'){
-   if(!need(phoneOK(F.phone||''),'Enter a valid Pochi phone number'))return;
-   const code=fmtPhone(F.phone);
-   meta={recipient:'POCHI MERCHANT ('+code+')',detail1:'Phone number: '+code,detail2:null,initials:'PM',isTill:false};
-   rows=[['Phone number',code]];
-   tx={k:'paid',t:'Pochi merchant payment',s:code,a:-a,f:0};
-  }else{
-   if(!need((F.paybill||'').trim(),'Enter paybill'))return;
-   if(!need((F.account||'').trim(),'Enter account number'))return;
-   const code=F.paybill.trim(),acc=F.account.trim();
-   meta={recipient:'PAYBILL MERCHANT ('+code+')',detail1:'Paybill number: '+code,detail2:'Account number: '+acc,initials:'PB',isTill:false};
-   rows=[['Paybill',code],['Account number',acc]];
-   tx={k:'paid',t:'Paybill payment · '+code,s:'Account '+acc,a:-a,f:0};
-  }
-  review({title:tab==='till'?'Confirm Buy Goods payment':tab==='bill'?'Confirm Paybill payment':'Confirm Pochi la Biashara payment',rows,amt:a,method:m,done:'Payment made',lipaReceipt:meta,tx:[tx]})
- },
+  submitPay(){const a=Number(F.amt),selected=F.method||'mpesa',m=selected==='mpesa'?'wallet':selected==='bonga'?'points':'partner',tab=F.tab||'till';
+   if(!need(Number.isFinite(a)&&a>0,'Enter a valid amount'))return;
+   if(!need((F.merchantName||'').trim(),tab==='pochi'?'Enter the recipient name':'Enter the business name'))return;
+   const recipient=F.merchantName.trim(),initials=recipient.split(/\s+/).slice(0,2).map(x=>x.charAt(0).toUpperCase()).join('')||'MP';
+   let meta,rows,tx;
+   if(tab==='till'){
+    if(!need((F.till||'').trim(),'Enter till number'))return;
+    const code=F.till.trim();
+    meta={recipient,detail1:'Till number: '+code,detail2:null,initials,isTill:true};
+    rows=[['Business name',recipient],['Till number',code]];
+    tx={k:'paid',t:'Buy Goods · '+recipient,s:code,a:-a,f:0};
+   }else if(tab==='pochi'){
+    if(!need(phoneOK(F.phone||''),'Enter a valid Pochi phone number'))return;
+    const code=fmtPhone(F.phone);
+    meta={recipient,detail1:'Phone number: '+code,detail2:null,initials,isTill:false};
+    rows=[['Recipient name',recipient],['Phone number',code]];
+    tx={k:'paid',t:'Pochi payment · '+recipient,s:code,a:-a,f:0};
+   }else{
+    if(!need((F.paybill||'').trim(),'Enter paybill'))return;
+    if(!need((F.account||'').trim(),'Enter account number'))return;
+    const code=F.paybill.trim(),acc=F.account.trim();
+    meta={recipient,detail1:'Paybill number: '+code,detail2:'Account number: '+acc,initials,isTill:false};
+    rows=[['Business name',recipient],['Paybill',code],['Account number',acc]];
+    tx={k:'paid',t:'Paybill payment · '+recipient,s:'Account '+acc,a:-a,f:0};
+   }
+   review({title:tab==='till'?'Confirm Buy Goods payment':tab==='bill'?'Confirm Paybill payment':'Confirm Pochi la Biashara payment',rows,amt:a,method:m,done:'Payment made',lipaReceipt:meta,tx:[tx]})
+  },
  submitWd(){if(!need(/^\d{5,6}$/.test(F.agent||''),'Enter a valid agent number'))return;const a=+F.amt,f=Math.round(a*0.011);
   review({title:'Confirm withdrawal',rows:[['Agent',F.agent]],amt:a,fee:f,method:'wallet',done:'Withdrawal approved',tx:[{k:'cash',t:'Withdrawal at agent '+F.agent,s:'Agent '+F.agent,a:-a,f}]})},
  submitAir(){const own=F.who!=='other';if(!own&&!need(phoneOK(F.phone||''),'Enter a valid phone number'))return;const a=+F.amt;if(!need(a>=5,'Minimum top-up is Ksh 5'))return;
