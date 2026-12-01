@@ -9,6 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 from .settings import settings
 from .security import normalize_phone, hash_password, verify_password, create_access_token, read_access_token
+from .sms import send_sms
 
 app = FastAPI(title="Wallet Demo API", version="0.2.0")
 app.add_middleware(
@@ -150,7 +151,7 @@ def create_transfer(body: TransferRequest, user=Depends(current_user)):
                     raise HTTPException(status_code=404, detail="Wallet not found")
 
                 recipient = conn.execute(
-                    "SELECT w.id FROM wallets w JOIN app_users u ON u.id=w.user_id WHERE u.phone_e164=%s",
+                    "SELECT w.id, u.full_name FROM wallets w JOIN app_users u ON u.id=w.user_id WHERE u.phone_e164=%s",
                     (recipient_phone,),
                 ).fetchone()
                 if recipient is None:
@@ -190,7 +191,27 @@ def create_transfer(body: TransferRequest, user=Depends(current_user)):
                     "INSERT INTO audit_logs (actor_user_id,action,metadata) VALUES (%s,'wallet.transfer.posted',jsonb_build_object('reference',%s,'amount_minor',%s))",
                     (user["id"], reference, body.amount_minor),
                 )
-        return {"transfer": {"reference": reference, "amount_minor": body.amount_minor, "status": "posted"}, "replayed": False}
+        sms_status = "not_configured"
+        if settings.talksasa_notify_phone:
+            try:
+                notify_phone = normalize_phone(settings.talksasa_notify_phone)
+                amount_kes = body.amount_minor / 100
+                sms_message = (
+                    f"MY ONE APP DEMO: Transfer completed. "
+                    f"To: {recipient['full_name']} ({recipient_phone}). "
+                    f"Amount: KES {amount_kes:,.2f}. "
+                    f"Reference: {reference}. This is an app demo, not an M-PESA transaction."
+                )
+                await send_sms(notify_phone, sms_message)
+                sms_status = "accepted_by_gateway"
+            except (ValueError, HTTPException):
+                # The ledger transfer is already committed. SMS failure must not reverse it.
+                sms_status = "failed"
+        return {
+            "transfer": {"reference": reference, "amount_minor": body.amount_minor, "status": "posted"},
+            "replayed": False,
+            "sms_notification": sms_status,
+        }
     except psycopg.errors.UniqueViolation:
         raise HTTPException(status_code=409, detail="This transfer request was already submitted; check transaction history")
 
