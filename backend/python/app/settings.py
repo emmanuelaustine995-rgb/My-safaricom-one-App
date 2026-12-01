@@ -10,6 +10,13 @@ class Settings(BaseSettings):
         "http://localhost:5500",
         "http://127.0.0.1:5500",
     ])
+    daraja_environment: str = "sandbox"
+    daraja_consumer_key: str = ""
+    daraja_consumer_secret: str = ""
+    daraja_shortcode: str = "174379"
+    daraja_passkey: str = ""
+    daraja_callback_url: str = ""
+    daraja_transaction_type: str = "CustomerPayBillOnline"
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 settings = Settings()
