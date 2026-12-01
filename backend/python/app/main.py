@@ -140,15 +140,6 @@ def create_transfer(body: TransferRequest, user=Depends(current_user)):
                 if sender is None:
                     raise HTTPException(status_code=404, detail="Wallet not found")
 
-                previous = conn.execute(
-                    "SELECT reference, amount_minor, status FROM wallet_transfers WHERE sender_wallet_id=%s AND idempotency_key=%s",
-                    (sender["id"], body.idempotency_key),
-                ).fetchone()
-                if previous:
-                    if previous["amount_minor"] != body.amount_minor:
-                        raise HTTPException(status_code=409, detail="Idempotency key was already used for a different amount")
-                    return {"transfer": previous, "replayed": True}
-
                 recipient = conn.execute(
                     "SELECT w.id FROM wallets w JOIN app_users u ON u.id=w.user_id WHERE u.phone_e164=%s",
                     (recipient_phone,),
@@ -157,6 +148,15 @@ def create_transfer(body: TransferRequest, user=Depends(current_user)):
                     raise HTTPException(status_code=404, detail="Recipient wallet not found")
                 if recipient["id"] == sender["id"]:
                     raise HTTPException(status_code=422, detail="You cannot transfer to your own wallet")
+
+                previous = conn.execute(
+                    "SELECT reference, recipient_wallet_id, amount_minor, status FROM wallet_transfers WHERE sender_wallet_id=%s AND idempotency_key=%s",
+                    (sender["id"], body.idempotency_key),
+                ).fetchone()
+                if previous:
+                    if previous["amount_minor"] != body.amount_minor or previous["recipient_wallet_id"] != recipient["id"]:
+                        raise HTTPException(status_code=409, detail="Idempotency key was already used for a different transfer")
+                    return {"transfer": previous, "replayed": True}
 
                 locked = conn.execute(
                     "SELECT id, balance_minor FROM wallets WHERE id IN (%s,%s) ORDER BY id FOR UPDATE",
