@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wallet_demo}
+      POSTGRES_USER: ${POSTGRES_USER:-wallet_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-this-local-password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - wallet_pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wallet_app} -d ${POSTGRES_DB:-wallet_demo}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  python-api:
+    build: ./backend/python
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://wallet_app:change-this-local-password@db:5432/wallet_demo}
+    ports:
+      - "${PYTHON_API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  java-ledger:
+    build: ./backend/java
+    ports:
+      - "${JAVA_LEDGER_PORT:-8080}:8080"
+
+volumes:
+  wallet_pgdata:
