@@ -49,6 +49,14 @@ Transfer JSON (amount is in KES minor units, so 10000 means KSh 100.00):
 
 The transfer endpoint is an internal ledger simulation only. It does not move M-Pesa funds or communicate with Safaricom.
 
+## Daraja sandbox STK Push
+
+- `POST /api/payments/mpesa/stk-push` — authenticated sandbox STK Push request. JSON: `{"phone":"0712345678","amount_kes":1,"account_reference":"WALLET","description":"Wallet top up"}`.
+- `POST /api/payments/mpesa/callback` — public Daraja callback endpoint. Configure the exact HTTPS URL in the Daraja app and `DARAJA_CALLBACK_URL`.
+- `GET /api/payments/mpesa/{merchant_reference}` — authenticated status lookup for the signed-in user's request.
+
+Set the `DARAJA_*` variables from your Daraja sandbox app in the backend host's secret/environment settings. Sandbox shortcode defaults to `174379`. Never put credentials in frontend code or commit real secrets. This implementation is deliberately sandbox-locked. Callback outcomes are stored for testing, but this first integration stage does **not** credit wallet balances; reconciliation against Daraja's transaction query must be implemented before deposits can be treated as spendable funds.
+
 ## Current limitations
 
 This is an early development foundation. The transfer endpoint only moves demo balances between two registered app wallets. No deposit, withdrawal, M-PESA STK push, signed payment callback, reconciliation, OTP, bank integration, or production admin operation is implemented yet. Do not load real money or use real customer data. Payment integration requires authorized provider access, sandbox testing, signed callback verification, idempotency, reconciliation, and independent security review.
