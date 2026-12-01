@@ -4,12 +4,21 @@ import jwt
 import psycopg
 from psycopg.rows import dict_row
 from fastapi import FastAPI, HTTPException, Depends
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 from .settings import settings
 from .security import normalize_phone, hash_password, verify_password, create_access_token, read_access_token
 
 app = FastAPI(title="Wallet Demo API", version="0.2.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+    max_age=600,
+)
 bearer = HTTPBearer(auto_error=False)
 
 class RegisterRequest(BaseModel):
