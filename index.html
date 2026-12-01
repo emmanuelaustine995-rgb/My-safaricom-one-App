@@ -64,7 +64,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .fin::-webkit-scrollbar{display:none}
 .bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bank-card{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:13px;display:flex;align-items:center;gap:10px;text-align:left;min-width:0}
-.bank-mark{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--brand,var(--surface2));font:800 12px var(--display);letter-spacing:-.04em;color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}.brand-logo b{font:800 11px var(--display);letter-spacing:-.04em;color:#fff}.bank-card:active,.ft:active{transform:scale(.97)}.bank-card,.ft{transition:transform .14s ease}
+.bank-mark{width:52px;height:46px;border-radius:10px;display:grid;place-items:center;flex:none;background:#fff;border:1px solid rgba(120,130,145,.18);overflow:hidden;padding:3px}.bank-mark img{display:block;width:100%;height:100%;object-fit:contain}.bank-mark .logo-fallback{font:800 11px var(--display);color:var(--brand,#263238);display:none}.bank-mark img[hidden]+.logo-fallback{display:block}.bank-card:active,.ft:active{transform:scale(.97)}.bank-card,.ft{transition:transform .14s ease}
 .bank-card b{display:block;font-size:13px;line-height:1.2}
 .bank-card small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
 .provider-state{font-size:11px;color:var(--muted);padding:9px 11px;border:1px dashed var(--line);border-radius:12px}
@@ -285,27 +285,28 @@ V.activity=()=>{const f=F.fil||'all',q=(F.q||'').toLowerCase();
  <div class="list" id="txl">${h||'<div class="empty">No transactions match.</div>'}</div>`};
 
 const FINANCIAL_PROVIDERS=[
- {name:'M-PESA',mark:'M',brand:'#D92332',kind:'Mobile money',group:'Mobile money',detail:'Safaricom mobile-money ecosystem'},
- {name:'Airtel Money',mark:'AM',brand:'#E32636',kind:'Mobile money',group:'Mobile money',detail:'Airtel mobile-money service'},
- {name:'KCB Bank',mark:'KCB',brand:'#007A3D',kind:'Bank',group:'Banks',detail:'Kenya Commercial Bank'},
- {name:'Equity Bank',mark:'E',brand:'#D71920',kind:'Bank',group:'Banks',detail:'Equity banking services'},
- {name:'Co-operative Bank',mark:'CO-OP',brand:'#007A3D',kind:'Bank',group:'Banks',detail:'Co-operative Bank of Kenya'},
- {name:'NCBA',mark:'NCBA',brand:'#E21F2F',kind:'Bank',group:'Banks',detail:'NCBA banking services'},
- {name:'Absa Bank',mark:'ABSA',brand:'#C8102E',kind:'Bank',group:'Banks',detail:'Absa Bank Kenya'},
- {name:'Stanbic Bank',mark:'SB',brand:'#003DA5',kind:'Bank',group:'Banks',detail:'Stanbic Bank Kenya'},
- {name:'DTB',mark:'DTB',brand:'#007A53',kind:'Bank',group:'Banks',detail:'Diamond Trust Bank Kenya'},
- {name:'I&M Bank',mark:'I&M',brand:'#00A0DF',kind:'Bank',group:'Banks',detail:'I&M Bank Kenya'},
- {name:'Family Bank',mark:'FB',brand:'#6A1B9A',kind:'Bank',group:'Banks',detail:'Family Bank Kenya'},
- {name:'M-Shwari',mark:'MS',brand:'#1476B8',kind:'Savings & credit',group:'Savings & credit',detail:'M-PESA-linked savings and credit service'},
- {name:'KCB M-PESA',mark:'KCB',brand:'#006B3F',kind:'Savings & credit',group:'Savings & credit',detail:'KCB and M-PESA financial service'},
- {name:'Fuliza',mark:'F',brand:'#D92332',kind:'Credit',group:'Savings & credit',detail:'M-PESA overdraft service'},
- {name:'Ziidi',mark:'Z',brand:'#087A50',kind:'Investment',group:'Investments',detail:'Ziidi Money Market Fund investment service'},
- {name:'Pochi la Biashara',mark:'P',brand:'#E26B24',kind:'Business wallet',group:'Business',detail:'M-PESA business wallet'}
+ {name:'M-PESA',mark:'M',logo:'https://safaricom-staging.scanad.com/corporate-upgrade/images/lifeimages/M-PESA-logo-2.png',brand:'#D92332',kind:'Mobile money',group:'Mobile money',detail:'Safaricom mobile-money ecosystem'},
+ {name:'Airtel Money',mark:'Airtel',logo:'https://d2h59e6b7hdi10.cloudfront.net/public/upload/sustainable_development_img/1297/airtel_money-202008140608139359.jpg',brand:'#E32636',kind:'Mobile money',group:'Mobile money',detail:'Airtel mobile-money service'},
+ {name:'KCB Bank',mark:'KCB',logo:'https://www.greenclimate.fund/sites/default/files/images/2026-06/kcb.png?width=900',brand:'#007A3D',kind:'Bank',group:'Banks',detail:'Kenya Commercial Bank'},
+ {name:'Equity Bank',mark:'Equity',logo:'https://eazzychama.co.ke/uploads/logos/equity-bank-logo1.png',brand:'#D71920',kind:'Bank',group:'Banks',detail:'Equity banking services'},
+ {name:'Co-operative Bank',mark:'Co-op',logo:'https://eu-images.contentstack.com/v3/assets/blt7dacf616844cf077/blt55afd9e68b3dd8de/69861a163bd30ec755651710/Coop_Bank_of_Kenya_-_FinTech_News.png',brand:'#007A3D',kind:'Bank',group:'Banks',detail:'Co-operative Bank of Kenya'},
+ {name:'NCBA',mark:'NCBA',logo:'https://www.kigalitodayltd.com/logos/private/ncba_logo.png',brand:'#E21F2F',kind:'Bank',group:'Banks',detail:'NCBA banking services'},
+ {name:'Absa Bank',mark:'Absa',logo:'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ef/b0/1e/efb01e6f-4756-041f-8f7c-14865d1ae778/appicon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.png',brand:'#C8102E',kind:'Bank',group:'Banks',detail:'Absa Bank Kenya'},
+ {name:'Stanbic Bank',mark:'Stanbic',logo:'https://eu-images.contentstack.com/v3/assets/blt7dacf616844cf077/blt818395446628c327/67998b29f9a08065689e6258/Stanbic-Bank-Kenya-fintech-news.png',brand:'#003DA5',kind:'Bank',group:'Banks',detail:'Stanbic Bank Kenya'},
+ {name:'DTB',mark:'DTB',logo:'https://nyalicentre.com/img/dtb/51_1024x1024_v-1483691658.jpg',brand:'#007A53',kind:'Bank',group:'Banks',detail:'Diamond Trust Bank Kenya'},
+ {name:'I&M Bank',mark:'I&M',logo:'https://www.theacaciamall.com/sites/default/files/business/IM%20Bank%20Logo-1.png',brand:'#00A0DF',kind:'Bank',group:'Banks',detail:'I&M Bank Kenya'},
+ {name:'Family Bank',mark:'Family',logo:'https://cdn.greatkenyanjobs.com/jsjobsdata/data/employer/comp_7998/logo/family.jpg',brand:'#6A1B9A',kind:'Bank',group:'Banks',detail:'Family Bank Kenya'},
+ {name:'M-Shwari',mark:'M-Shwari',logo:'https://pbs.twimg.com/profile_images/1433791088377188384/iF03Ax_V.jpg',brand:'#1476B8',kind:'Savings & credit',group:'Savings & credit',detail:'M-PESA-linked savings and credit service'},
+ {name:'KCB M-PESA',mark:'KCB M-PESA',logo:'https://www.nyongesasande.com/wp-content/uploads/2024/01/how-to-transfer-money-from-mpesa-to-kcb-account.webp',brand:'#006B3F',kind:'Savings & credit',group:'Savings & credit',detail:'KCB and M-PESA financial service'},
+ {name:'Fuliza',mark:'Fuliza',logo:'https://cdn.tuko.co.ke/images/1200x675/0f3e37eb8d1ae1e0.jpeg?v=1',brand:'#D92332',kind:'Credit',group:'Savings & credit',detail:'M-PESA overdraft service'},
+ {name:'Ziidi',mark:'Ziidi',logo:'https://sib.co.ke/wp-content/uploads/2025/01/ziidi.png',brand:'#087A50',kind:'Investment',group:'Investments',detail:'Ziidi Money Market Fund investment service'},
+ {name:'Pochi la Biashara',mark:'Pochi',logo:'https://pbs.twimg.com/ext_tw_video_thumb/1349980109722300417/pu/img/bsVBVzcxqwKkrV-6.jpg',brand:'#E26B24',kind:'Business wallet',group:'Business',detail:'M-PESA business wallet'}
 ];
+const providerLogo=p=>'<span class="bank-mark"><img src="'+p.logo+'" alt="'+p.name+' logo" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true"><span class="logo-fallback">'+p.mark+'</span></span>';
 V.services=()=>`<div class="top"><h1 style="font-size:24px;flex:1">Services</h1><button class="round" data-a="go" data-v="search" aria-label="Search">${ic('search')}</button></div><div class="svc">${SVC.map(s=>`<button data-a="go" data-v="svc" data-k="${s.k}">${ic(s.i)}${s.n}</button>`).join('')}</div>
  <section class="panel"><div class="row-h"><h2>Banks &amp; Financial Partners</h2><button class="link" data-a="go" data-v="banks">View all ${ic('chev')}</button></div><div class="bank-grid">${FINANCIAL_PROVIDERS.slice(0,6).map((p,i)=>`<button class="bank-card" data-a="bankinfo" data-i="${i}"><span class="bank-mark" style="--brand:${p.brand||'#475569'}">${p.mark}</span><span><b>${p.name}</b><small>${p.kind}</small></span></button>`).join('')}</div><p class="provider-state">Provider directory only. No bank or mobile-money account is connected yet.</p></section>
  <section class="panel"><div class="row-h"><h2>Entertainment</h2></div><div class="list">${ENT.map((e,i)=>`<button class="item" data-a="go" data-v="svc" data-k="ent${i}"><span class="i">${ic(e.i)}</span><span class="t"><b>${e.n}</b></span>${ic('chev')}</button>`).join('')}</div></section>`;
-V.banks=()=>{const groups=['Mobile money','Banks','Savings & credit','Investments','Business'];return bar('Banks & Financial Partners')+`<p style="color:var(--muted);margin:0">Browse financial providers available in Kenya.</p>${groups.map(g=>{const items=FINANCIAL_PROVIDERS.map((p,i)=>({...p,index:i})).filter(p=>p.group===g);return items.length?`<section class="panel"><div class="row-h"><h2>${g}</h2></div><div class="bank-grid">${items.map(p=>`<button class="bank-card" data-a="bankinfo" data-i="${p.index}"><span class="bank-mark">${p.mark}</span><span><b>${p.name}</b><small>${p.kind}</small></span></button>`).join('')}</div></section>`:''}).join('')}<div class="provider-state">These are provider name/monogram marks for identification, not official logo artwork. Connections and transactions are not enabled until an authorized provider API is configured.</div>`};
+V.banks=()=>{const groups=['Mobile money','Banks','Savings & credit','Investments','Business'];return bar('Banks & Financial Partners')+`<p style="color:var(--muted);margin:0">Browse financial providers available in Kenya.</p>${groups.map(g=>{const items=FINANCIAL_PROVIDERS.map((p,i)=>({...p,index:i})).filter(p=>p.group===g);return items.length?`<section class="panel"><div class="row-h"><h2>${g}</h2></div><div class="bank-grid">${items.map(p=>`<button class="bank-card" data-a="bankinfo" data-i="${p.index}">${providerLogo(p)}<span><b>${p.name}</b><small>${p.kind}</small></span></button>`).join('')}</div></section>`:''}).join('')}<div class="provider-state">Provider logos are shown for identification only. My Safaricom One App is an independent project and is not affiliated with or endorsed by these providers. No provider account is connected until an authorized provider API is configured.</div>`};
 const svcFind=k=>SVC.find(s=>s.k===k)||(k.startsWith('ent')?ENT[+k.slice(3)]:null);
 V.svc=()=>{const s=svcFind(F.k)||SVC[0];
  return bar(s.n)+`<div class="panel"><div class="list">${s.p.map(p=>`<button class="item" data-a="go" data-v="prov" data-n="${esc(p)}" data-g="${esc(s.n)}"><span class="i">${ic(s.i||'grid')}</span><span class="t"><b>${esc(p)}</b><small>${esc(s.n)}</small></span>${ic('chev')}</button>`).join('')}</div></div>`};
