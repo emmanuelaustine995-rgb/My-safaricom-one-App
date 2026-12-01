@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.receipt-view{background:#222;border:1px solid #383838;border-radius:18px;overflow:hidden;padding:0 16px 16px;text-align:center;color:#fff}.receipt-accent{height:6px;margin:0 -16px 12px;background:linear-gradient(90deg,#00bcd4,#2eb83e)}.receipt-celebrate{width:66px;height:66px;margin:0 auto 12px;border-radius:50%;background:#36383c;display:grid;place-items:center;font-size:30px}.receipt-success{font:700 22px var(--display);line-height:1.25}.receipt-date,.receipt-cost{color:#aaa;font-size:12px;margin-top:10px}.receipt-amount{font:800 30px var(--display);margin-top:18px}.receipt-ref{color:#43b649;font-weight:700;margin:15px 0}.receipt-recipient{text-align:left;background:#303030;border-radius:14px;padding:14px;margin-top:18px}.receipt-recipient>small{color:#ccc}.receipt-person{display:flex;align-items:center;gap:12px;margin-top:12px}.receipt-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#58143e;color:#f2b7d8;font-weight:800;flex:none}.receipt-person b,.receipt-person small{display:block}.receipt-person small{color:#ddd;margin-top:4px;font-size:12px}.receipt-total{display:flex;justify-content:space-between;border-top:1px solid #444;margin-top:14px;padding-top:12px}.receipt-note{font-size:10px;color:#aaa;margin-top:14px;line-height:1.4}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.receipt-screen{width:100%;max-width:390px;margin:0 auto;gap:14px}.receipt-view{background:#1F2120;border:0;border-radius:18px;overflow:hidden;padding:0 16px 16px;text-align:center;color:#fff;position:relative}.receipt-accent{height:4px;margin:0 -16px 0;background:linear-gradient(90deg,#18A6B8,#2AB34B)}.receipt-celebrate{width:84px;height:84px;margin:-1px auto 0;border-radius:50%;background:#2C2E30;border:2px solid #454749;display:grid;place-items:center;font-size:35px;position:relative;z-index:1}.receipt-success{font:700 18px Helvetica,Arial,sans-serif;line-height:1.3;margin-top:0}.receipt-date,.receipt-cost{color:#D4D4D4;font:10px Helvetica,Arial,sans-serif;margin-top:17px}.receipt-amount{font:700 22px Helvetica,Arial,sans-serif;margin-top:24px}.receipt-cost{font-weight:700;margin-top:24px}.receipt-ref{color:#2AB34B;font:700 10px Helvetica,Arial,sans-serif;margin:18px 0 20px}.receipt-recipient{text-align:left;background:#2B2D2C;border-radius:12px;padding:14px;margin-top:0;min-height:112px}.receipt-recipient>small{color:#D4D4D4;font:10px Helvetica,Arial,sans-serif}.receipt-person{display:flex;align-items:center;gap:12px;margin-top:14px}.receipt-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#4F173B;color:#F48FB1;font:700 12px Helvetica,Arial,sans-serif;flex:none}.receipt-person b,.receipt-person small{display:block}.receipt-person b{font:700 11px Helvetica,Arial,sans-serif}.receipt-person small{color:#D4D4D4;margin-top:5px;font:10px Helvetica,Arial,sans-serif}.receipt-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}.receipt-action{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;font:10px Helvetica,Arial,sans-serif;min-width:0}.receipt-action .circle{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#1D201E;border:1px solid #383A39;color:#2AB34B;font-size:22px}.receipt-action span:last-child{white-space:pre-line;line-height:1.25}.receipt-ziidi{height:86px;border:1px dashed #3A4E3D;border-radius:14px;display:flex;align-items:center;padding:12px;gap:12px;color:#D4D4D4;font:10px Helvetica,Arial,sans-serif}.receipt-ziidi-logo{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;background:#2AB34B;color:#fff;font-weight:700}.receipt-ziidi-copy{flex:1;line-height:1.5}.receipt-ziidi button{background:#2AB34B;color:#fff;border-radius:4px;padding:12px 10px;font:700 10px Helvetica,Arial,sans-serif;white-space:nowrap}.receipt-done{height:48px!important;border-radius:0!important;background:#2AB34B!important;color:#fff!important;font:700 12px Helvetica,Arial,sans-serif!important;padding:0!important}</style></head><body>
 <title>My One App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap">
@@ -369,15 +369,44 @@ function confirmPay(){const o=window._o,p=$('#pin').value;
  window._paidReceipt={o,made,total,method:o.method};
  if(o.askRecipientName){const phone=(o.rows||[]).find(r=>r[0]==='Number')?.[1]||'';displayPaymentReceipt(o.recipientName||'Recipient',phone);return}
  const label=o.displayName||(o.rows||[]).map(r=>r[1]).filter(Boolean).join(', ')||o.title||'Transaction';displayPaymentReceipt(label,'');}
-function displayPaymentReceipt(name,phone){
- const pack=window._paidReceipt;if(!pack)return;const o=pack.o,made=pack.made||[],t=made[0],date=new Date(t?.d||Date.now()),owner=S.ownerName||S.name;
- const initials=(name||'').trim().split(/\\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'M';
- const detailRows=made.map(x=>`<div class="kv"><span>${esc(x.t||'Transaction')}</span><b>${money(Math.abs(x.a||0))}</b></div>`).join('');
- sheet(`<div class="receipt-view"><div class="receipt-accent"></div><div class="receipt-celebrate">🎉</div><div class="receipt-success">Your transaction was<br>successful</div><div class="receipt-date">${date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} | ${date.toLocaleTimeString('en-KE',{hour:'numeric',minute:'2-digit'})}</div><div class="receipt-amount">${money(o.amt)}</div><div class="receipt-cost">Transaction cost: ${money(o.fee||0)}</div><div class="receipt-ref">ID: ${esc(t?.id||'')}</div><div class="receipt-recipient"><small>Account owner</small><div class="receipt-person"><span class="receipt-avatar">${esc((owner[0]||'A').toUpperCase())}</span><div><b>${esc(owner)}</b><small>My One App account</small></div></div><div class="receipt-total"><span>${phone?'Recipient':'Paid to'}</span><b>${esc(name||'Transaction')}</b></div>${phone?`<div class="receipt-total"><span>Phone number</span><b>${esc(phone)}</b></div>`:''}</div>${made.length>1?`<div style="text-align:left;margin-top:12px">${detailRows}</div>`:''}<div class="receipt-total"><span>Total charged</span><b>${money(pack.total)}</b></div><div class="receipt-note">My One App demo receipt — not an official Safaricom or M-PESA confirmation.</div></div><button class="second" data-a="copy" data-t="${esc(t?.id||'')}">Copy transaction ID</button><button class="primary" data-a="done">Done</button>`);
+function receiptTimestamp(d){const day=d.getDate(),suffix=day%10===1&&day!==11?'st':day%10===2&&day!==12?'nd':day%10===3&&day!==13?'rd':'th';return day+suffix+' '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})+' | '+d.toLocaleTimeString('en-KE',{hour:'numeric',minute:'2-digit'}).toLowerCase()}
+function receiptInitials(name){return (name||'').trim().split(/\\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'M'}
+function receiptScreen(data){
+ const name=data.name||'Recipient',phone=data.phone||'',id=data.id||'',amount=data.amount||'Ksh 0.00',cost=data.cost||'Ksh 0.00',stamp=data.timestamp||receiptTimestamp(new Date());
+ const initials=receiptInitials(name);
+ sheet(`<div class="receipt-screen">
+  <div class="receipt-view">
+   <div class="receipt-accent"></div>
+   <div class="receipt-celebrate">🎉</div>
+   <div class="receipt-success">Your transaction was<br>successful</div>
+   <div class="receipt-date">${esc(stamp)}</div>
+   <div class="receipt-amount">${esc(amount)}</div>
+   <div class="receipt-cost">Transaction cost: ${esc(cost)}</div>
+   <div class="receipt-ref">ID: <span>${esc(id)}</span>　<button style="color:#2AB34B;font-weight:700" data-a="copy" data-t="${esc(id)}">▢ Copy</button></div>
+   <div class="receipt-recipient">
+    <small>Send to:</small>
+    <div class="receipt-person"><span class="receipt-avatar">${esc(initials)}</span><div><b>${esc(name)}</b><small>Phone number: ${esc(phone)}</small></div></div>
+   </div>
+  </div>
+  <div class="receipt-ziidi"><span class="receipt-ziidi-logo">ZiiDi</span><span class="receipt-ziidi-copy">ZiiDi Autoinvest is<br>active</span><button data-a="ziidiSettings">Edit Settings</button></div>
+  <div class="receipt-actions">
+   <button class="receipt-action" data-a="receiptFavourite"><span class="circle">☆</span><span>Add to\nfavourites</span></button>
+   <button class="receipt-action" data-a="receiptReverse"><span class="circle">↶</span><span>Reverse\ntransaction</span></button>
+   <button class="receipt-action" data-a="receiptSchedule"><span class="circle">▣</span><span>Schedule\npayment</span></button>
+   <button class="receipt-action" data-a="receiptDownload"><span class="circle">▤</span><span>Download\nreceipt</span></button>
+  </div>
+  <button class="primary receipt-done" data-a="done">Done</button>
+ </div>`);
 }
-function showReceipt(id){const t=S.tx.find(x=>x.id===id);if(!t)return;
- const owner=S.ownerName||S.name,date=new Date(t.d),payee=t.recipientName||t.s||t.t,phone=t.recipientPhone||'';
- sheet(`<div class="receipt-view"><div class="receipt-accent"></div><div class="receipt-celebrate">✓</div><div class="receipt-success">Transaction receipt</div><div class="receipt-date">${date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} | ${date.toLocaleTimeString('en-KE',{hour:'numeric',minute:'2-digit'})}</div><div class="receipt-amount">${money(Math.abs(t.a))}</div><div class="receipt-cost">Transaction cost: ${money(t.f||0)}</div><div class="receipt-ref">ID: ${esc(t.id)}</div><div class="receipt-recipient"><small>Account owner</small><div class="receipt-person"><span class="receipt-avatar">${esc((owner[0]||'A').toUpperCase())}</span><div><b>${esc(owner)}</b><small>My One App account</small></div></div><div class="receipt-total"><span>Details</span><b>${esc(t.t)}</b></div><div class="receipt-total"><span>Paid to / from</span><b>${esc(payee)}</b></div>${phone?`<div class="receipt-total"><span>Phone number</span><b>${esc(phone)}</b></div>`:''}</div><div class="receipt-total"><span>Total charged</span><b>${money(Math.abs(t.a)+(t.f||0))}</b></div><div class="receipt-note">My One App demo receipt — not an official Safaricom or M-PESA confirmation.</div></div><button class="second" data-a="copy" data-t="${esc(t.id)}">Copy transaction ID</button><button class="primary" data-a="close">Close</button>`)}
+function displayPaymentReceipt(name,phone){
+ const pack=window._paidReceipt;if(!pack)return;
+ const o=pack.o,made=pack.made||[],t=made[0],date=new Date(t?.d||Date.now());
+ receiptScreen({name,phone,id:t?.id||'',amount:money(o.amt),cost:money(o.fee||0),timestamp:receiptTimestamp(date)});
+}
+function showReceipt(id){
+ const t=S.tx.find(x=>x.id===id);if(!t)return;
+ receiptScreen({name:t.recipientName||t.s||t.t||'Recipient',phone:t.recipientPhone||t.s||'',id:t.id,amount:money(Math.abs(t.a||0)),cost:money(t.f||0),timestamp:receiptTimestamp(new Date(t.d))});
+}
 
 const need=(c,m)=>{if(!c)toast(m);return c};
 const A={
@@ -395,6 +424,11 @@ const A={
  fil(t){F.fil=t.dataset.k;render()},
  receipt:t=>showReceipt(t.dataset.id),
  bankinfo(t){const p=FINANCIAL_PROVIDERS[Number(t.dataset.i)];if(!p)return;sheet(`<div class="bank-mark" style="width:54px;height:54px">${p.mark}</div><h2>${esc(p.name)}</h2><div class="kv"><span>Category</span><b>${esc(p.kind)}</b></div><p style="margin:0;color:var(--muted)">${esc(p.detail)}.</p><div class="provider-state">Directory listing only · Not connected · No real payments can be made through this provider yet.</div><button class="primary" data-a="close">Close</button>`)},
+ receiptFavourite(){const pack=window._paidReceipt,t=pack?.made?.[0],name=pack?.o?.recipientName||t?.recipientName||t?.s||'Recipient',phone=t?.recipientPhone||((pack?.o?.rows||[]).find(r=>r[0]==='Number')?.[1])||'';if(!S.favs.some(x=>x.n===name&&x.p===phone))S.favs.push({n:name,p:phone});toast('Added to favourites')},
+ receiptReverse(){toast('Reversal request for '+(window._paidReceipt?.made?.[0]?.id||'this transaction'))},
+ receiptSchedule(){toast('Schedule payment to '+(window._paidReceipt?.o?.recipientName||'this recipient'))},
+ receiptDownload(){window.print()},
+ ziidiSettings(){toast('Opening ZiiDi Autoinvest settings...')},
  editOwner(){sheet(`<h2>Change receipt owner name</h2>${field('Account owner name',inp('ownerName','Enter your name',S.ownerName||S.name))}<div class="hint">This will appear on new and previously saved demo receipts.</div><div class="err" id="err"></div><button class="primary" data-a="saveOwner">Save name</button><button class="second" data-a="close">Cancel</button>`)},
  saveOwner(){const n=$('#f-ownerName').value.trim();if(!n){$('#err').textContent='Enter the account owner name.';return}S.ownerName=n;try{localStorage.setItem('myone_receipt_owner',n)}catch(e){}closeSheet();render();toast('Receipt owner name updated')},
  submitReceipt(){const name=$('#f-receiptName').value.trim();if(!name){$('#err').textContent='Enter the recipient name.';return}closeSheet();displayPaymentReceipt(name,'')},
