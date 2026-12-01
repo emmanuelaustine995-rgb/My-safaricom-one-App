@@ -137,7 +137,7 @@ class TransferRequest(BaseModel):
     description: str = Field(default="Wallet transfer", max_length=120)
 
 @app.post("/api/wallet/transfers", status_code=201)
-def create_transfer(body: TransferRequest, user=Depends(current_user)):
+async def create_transfer(body: TransferRequest, user=Depends(current_user)):
     try:
         recipient_phone = normalize_phone(body.recipient_phone)
     except ValueError as exc:
