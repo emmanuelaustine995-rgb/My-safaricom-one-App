@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     daraja_passkey: str = ""
     daraja_callback_url: str = ""
     daraja_transaction_type: str = "CustomerPayBillOnline"
+
+    talksasa_api_key: str = ""
+    talksasa_base_url: str = "https://bulksms.talksasa.com/api/v3"
+    talksasa_sender_id: str = "TALKSASA"
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 settings = Settings()
