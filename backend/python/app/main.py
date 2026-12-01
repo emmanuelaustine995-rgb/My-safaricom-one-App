@@ -58,6 +58,21 @@ def current_user(credentials: Annotated[HTTPAuthorizationCredentials | None, Dep
 def health():
     return {"status": "ok", "service": "python-api"}
 
+
+@app.post("/api/notifications/test-sms")
+async def test_talksasa_sms(user=Depends(current_user)):
+    """Send one fixed test SMS to the configured account owner, never to a client-supplied number."""
+    if not settings.talksasa_notify_phone:
+        raise HTTPException(status_code=503, detail="TALKSASA_NOTIFY_PHONE is not configured")
+    try:
+        owner_phone = normalize_phone(settings.talksasa_notify_phone)
+    except ValueError:
+        raise HTTPException(status_code=503, detail="TALKSASA_NOTIFY_PHONE is not a valid Kenyan/international phone number")
+    if user["phone_e164"] != owner_phone:
+        raise HTTPException(status_code=403, detail="Only the configured account owner can run the SMS test")
+    result = await send_sms(owner_phone, "MY ONE APP DEMO: TalkSasa connection test. This is a test message; no money was sent.")
+    return {"status": "accepted_by_gateway", "message_id": result.get("message_id"), "note": "Gateway acceptance is not confirmation of handset delivery."}
+
 @app.get("/health/database")
 def database_health():
     with db_connection() as conn:
