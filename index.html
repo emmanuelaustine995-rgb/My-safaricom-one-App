@@ -365,7 +365,7 @@ function confirmPay(){const o=window._o,p=$('#pin').value;
  debit(o.method,total);const made=o.tx.map(t=>{const x=Object.assign({id:rid(),d:new Date()},t);S.tx.unshift(x);return x});
  if(o.after)o.after();
  window._paidReceipt={o,made,total,method:o.method};
- if(o.askRecipientName){sheet(`<div class="ok">${ic('check')}</div><h2 style="text-align:center">Payment successful</h2><p style="margin:0;text-align:center;color:var(--muted)">Enter the recipient name for the receipt.</p>${field('Recipient full name',inp('receiptName','Enter full name',o.recipientName||''))}<div class="err" id="err"></div><button class="primary" data-a="submitReceipt">Display receipt</button>`);render();return}
+ if(o.askRecipientName){const phone=(o.rows||[]).find(r=>r[0]==='Number')?.[1]||'';displayPaymentReceipt(o.recipientName||'Recipient',phone);return}
  displayPaymentReceipt(o.displayName||'Merchant / Paybill','');}
 function displayPaymentReceipt(name,phone){
  const pack=window._paidReceipt;if(!pack)return;const o=pack.o,t=pack.made[0],date=new Date(t.d);t.recipientName=name;t.recipientPhone=phone;
