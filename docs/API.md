@@ -1,6 +1,6 @@
 # API contract (foundation)
 
-The Python FastAPI service is the initial HTTP API. Run it locally with Docker Compose after copying `.env.example` to `.env` and replacing both database password and JWT secret with unique values.
+The Python FastAPI service is the initial HTTP API. Browser access is restricted by the `CORS_ORIGINS` JSON-array environment variable; the defaults allow the GitHub Pages origin and local development origins. Run it locally with Docker Compose after copying `.env.example` to `.env` and replacing both database password and JWT secret with unique values.
 
 ## Endpoints
 
@@ -51,4 +51,4 @@ The transfer endpoint is an internal ledger simulation only. It does not move M-
 
 ## Current limitations
 
-This is an early development foundation. The balance and transaction endpoints are read-only. No transfer, deposit, withdrawal, M-Pesa STK, callback, reconciliation, OTP, or production admin operation is implemented yet. Do not load real money or use real customer data. Payment integration requires authorized provider access, sandbox testing, signed callback verification, idempotency, reconciliation, and independent security review.
+This is an early development foundation. The transfer endpoint only moves demo balances between two registered app wallets. No deposit, withdrawal, M-PESA STK push, signed payment callback, reconciliation, OTP, bank integration, or production admin operation is implemented yet. Do not load real money or use real customer data. Payment integration requires authorized provider access, sandbox testing, signed callback verification, idempotency, reconciliation, and independent security review.
