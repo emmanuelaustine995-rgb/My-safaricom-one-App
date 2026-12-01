@@ -1,13 +1,47 @@
-from fastapi import FastAPI, HTTPException
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from typing import Annotated
+import jwt
 import psycopg
+from psycopg.rows import dict_row
+from fastapi import FastAPI, HTTPException, Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel, Field
+from .settings import settings
+from .security import normalize_phone, hash_password, verify_password, create_access_token, read_access_token
 
-class Settings(BaseSettings):
-    database_url: str = ""
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+app = FastAPI(title="Wallet Demo API", version="0.2.0")
+bearer = HTTPBearer(auto_error=False)
 
-settings = Settings()
-app = FastAPI(title="Wallet Demo API", version="0.1.0")
+class RegisterRequest(BaseModel):
+    full_name: str = Field(min_length=2, max_length=100)
+    phone: str = Field(min_length=8, max_length=20)
+    password: str = Field(min_length=10, max_length=128)
+
+class LoginRequest(BaseModel):
+    phone: str = Field(min_length=8, max_length=20)
+    password: str = Field(min_length=1, max_length=128)
+
+
+def db_connection():
+    if not settings.database_url:
+        raise HTTPException(status_code=503, detail="Database is not configured")
+    try:
+        return psycopg.connect(settings.database_url, row_factory=dict_row)
+    except psycopg.Error:
+        raise HTTPException(status_code=503, detail="Database is temporarily unavailable")
+
+
+def current_user(credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise HTTPException(status_code=401, detail="Sign in required", headers={"WWW-Authenticate": "Bearer"})
+    try:
+        user_id = read_access_token(credentials.credentials)
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Session expired or invalid", headers={"WWW-Authenticate": "Bearer"})
+    with db_connection() as conn:
+        user = conn.execute("SELECT id, full_name, phone_e164, role, created_at FROM app_users WHERE id=%s", (user_id,)).fetchone()
+    if user is None:
+        raise HTTPException(status_code=401, detail="Account not found")
+    return user
 
 @app.get("/health")
 def health():
@@ -15,11 +49,45 @@ def health():
 
 @app.get("/health/database")
 def database_health():
-    if not settings.database_url:
-        raise HTTPException(status_code=503, detail="DATABASE_URL is not configured")
+    with db_connection() as conn:
+        conn.execute("SELECT 1")
+    return {"status": "ok", "database": "connected"}
+
+@app.post("/api/auth/register", status_code=201)
+def register(body: RegisterRequest):
     try:
-        with psycopg.connect(settings.database_url, connect_timeout=3) as conn:
-            conn.execute("SELECT 1")
-        return {"status": "ok", "database": "connected"}
-    except Exception:
-        raise HTTPException(status_code=503, detail="Database connection unavailable")
+        phone = normalize_phone(body.phone)
+        password_hash = hash_password(body.password)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    try:
+        with db_connection() as conn:
+            with conn.transaction():
+                user = conn.execute(
+                    "INSERT INTO app_users (full_name, phone_e164, password_hash) VALUES (%s,%s,%s) RETURNING id, full_name, phone_e164, role, created_at",
+                    (body.full_name.strip(), phone, password_hash),
+                ).fetchone()
+                conn.execute("INSERT INTO wallets (user_id, currency, balance_minor) VALUES (%s,'KES',0)", (user["id"],))
+                conn.execute("INSERT INTO audit_logs (actor_user_id, action, metadata) VALUES (%s,'account.registered', jsonb_build_object('channel','api'))", (user["id"],))
+    except psycopg.errors.UniqueViolation:
+        raise HTTPException(status_code=409, detail="An account already exists for this phone number")
+    return {"access_token": create_access_token(user["id"]), "token_type": "bearer", "user": user}
+
+@app.post("/api/auth/login")
+def login(body: LoginRequest):
+    try:
+        phone = normalize_phone(body.phone)
+    except ValueError:
+        raise HTTPException(status_code=401, detail="Invalid phone number or password")
+    with db_connection() as conn:
+        user = conn.execute("SELECT id, full_name, phone_e164, role, password_hash, created_at FROM app_users WHERE phone_e164=%s", (phone,)).fetchone()
+    if user is None or not verify_password(body.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid phone number or password")
+    public_user = {k: user[k] for k in ("id", "full_name", "phone_e164", "role", "created_at")}
+    with db_connection() as conn:
+        conn.execute("INSERT INTO audit_logs (actor_user_id, action) VALUES (%s,'account.login')", (user["id"],))
+    return {"access_token": create_access_token(user["id"]), "token_type": "bearer", "user": public_user}
+
+@app.get("/api/auth/me")
+def me(user=Depends(current_user)):
+    return {"user": user}
