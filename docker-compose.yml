@@ -19,6 +19,7 @@ services:
   python-api:
     build: ./backend/python
     environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your .env file}
       DATABASE_URL: ${DATABASE_URL:-postgresql://wallet_app:change-this-local-password@db:5432/wallet_demo}
     ports:
       - "${PYTHON_API_PORT:-8000}:8000"
