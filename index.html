@@ -68,6 +68,47 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .bank-card b{display:block;font-size:13px;line-height:1.2}
 .bank-card small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
 .provider-state{font-size:11px;color:var(--muted);padding:9px 11px;border:1px dashed var(--line);border-radius:12px}
+
+/* Lipa na M-PESA screen translated from the supplied Tkinter layout */
+.lipa-tabs{display:flex;gap:4px;padding:4px;background:#1E1F1E;border:1px solid #262827;border-radius:14px;margin:4px 0 14px}
+.lipa-tabs button{flex:1;min-width:0;padding:11px 3px;border-radius:10px;color:#C4C6C5;font-size:11px;white-space:nowrap}
+.lipa-tabs button.on{background:#25A847;color:#fff;font-weight:700}
+.lipa-favourites{padding:4px 0 8px}
+.lipa-fav-head{display:flex;justify-content:space-between;align-items:center;padding:0 0 8px;color:#fff}
+.lipa-fav-head b{font-size:14px}.lipa-fav-head span{font-size:11px}
+.lipa-add-fav{display:flex;flex-direction:column;align-items:center;gap:3px;width:52px;color:#fff}
+.lipa-add-fav>span{width:48px;height:48px;border-radius:50%;background:#242625;display:grid;place-items:center;color:#E53935;font-size:28px;font-weight:300}
+.lipa-add-fav small{font-size:10px}
+.lipa-form{display:flex;flex-direction:column;gap:9px}
+.lipa-form>div>label.l{color:#fff;font-size:12px;margin:0 0 6px}
+.lipa-input{height:50px;display:flex;align-items:center;gap:10px;padding:0 13px;background:#1A1B1A;border:1px solid #323433;border-radius:12px}
+.lipa-input input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:#fff;font-size:14px}
+.lipa-input input::placeholder{color:#A6A8A7}
+.lipa-ksh{color:#fff;font-size:13px}
+.lipa-balance{font-size:11px;color:#A6A8A7;margin:0 0 4px}
+.lipa-form h2{font:700 14px var(--text);margin:7px 0 2px;color:#fff}
+.lipa-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.lipa-methods:has(.lipa-method:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.lipa-method{min-width:0;min-height:104px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 4px;background:#1E1F1E;border:1px solid #2F3130;border-radius:12px;color:#fff}
+.lipa-method.on{border:2px solid #25A847;padding:9px 3px}
+.lipa-method b{font-size:11px;white-space:nowrap}.lipa-method small{font-size:10px;color:#A6A8A7}
+.lipa-check{position:absolute;right:5px;top:4px;width:15px;height:15px;border-radius:2px;background:#25A847;color:#fff;font-size:11px;line-height:15px}
+.lipa-method:not(.on) .lipa-check{display:none}
+.lipa-brand{height:26px;min-width:30px;display:grid;place-items:center;font-weight:800;font-size:17px}
+.lipa-brand.mpesa:after{content:"";width:25px;height:13px;background:#D92B2B;clip-path:polygon(0 70%,42% 5%,100% 45%,58% 100%)}
+.lipa-brand.bonga{color:#C5C7C6}.lipa-brand.shiriki{width:22px;height:22px;min-width:22px;border-radius:50%;background:#2AB34B;color:#fff;font-size:12px}
+.lipa-continue{width:100%;background:#262827;color:#B0B2B1;border-radius:12px;padding:15px;font-weight:700;margin-top:7px}
+.lipa-continue:active{background:#25A847;color:#fff}
+.lipa-do-more{margin-top:14px!important}
+.lipa-icon{width:24px;height:24px;flex:none;position:relative;display:inline-block}
+.lipa-icon.qr{background:linear-gradient(#2AB34B,#2AB34B) 1px 1px/7px 7px no-repeat,linear-gradient(#2AB34B,#2AB34B) 16px 1px/7px 7px no-repeat,linear-gradient(#2AB34B,#2AB34B) 1px 16px/7px 7px no-repeat,linear-gradient(#2AB34B,#2AB34B) 16px 16px/7px 7px no-repeat}
+.lipa-icon.qr:before{content:"";position:absolute;inset:1px;border:1.5px dashed #2AB34B}
+.lipa-icon.search{border:2px solid #C4C6C5;border-radius:50%;width:14px;height:14px;margin:4px 4px 0 0}
+.lipa-icon.search:after{content:"";position:absolute;width:9px;height:2px;background:#C4C6C5;right:-7px;bottom:-4px;transform:rotate(48deg)}
+.lipa-separator{height:22px;width:1px;background:#383A39;flex:none}
+.lipa-icon.contact{width:23px;height:23px;border:1.5px solid #2AB34B;border-radius:3px;color:#2AB34B;display:grid;place-items:center}
+@media(max-width:350px){.lipa-method b{font-size:10px}.lipa-tabs button{font-size:10px}}
+
 @media(max-width:360px){.bank-grid{grid-template-columns:1fr}}
 
 .svc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -252,9 +293,19 @@ V.send=()=>{const t=F.tab||'one';
  const many=`<div class="form">${F.rows.map((r,i)=>`<div class="panel" style="display:grid;gap:10px"><b>Recipient ${i+1}</b>${inp('rp'+i,'Phone number',r.p,{tel:1})}${inp('ra'+i,'Amount',r.a,{num:1,suf:'Ksh'})}</div>`).join('')}<button class="second" data-a="addrow">${'+ Add recipient'}</button><div class="hint" id="hint"></div>${methods()}<button class="primary" data-a="submitMany">Continue</button></div>`;
  return bar('Send Money')+tabs([['one','Mobile number'],['pochi','Pochi la Biashara'],['many','Send to many']],t,'tabk')+`<div class="form">${t==='one'?one:t==='pochi'?pochi:many}</div>`};
 
-V.pay=()=>{const t=F.tab||'till';
- const body=t==='till'?`${field('Goods / merchant name',inp('goodsName','Enter goods or merchant name',F.goodsName))}${field('Amount',inp('amt','0',F.amt,{num:1,suf:'Ksh'}))}`:t==='pochi'?`${field('Pochi la Biashara phone number',inp('phone','07XX XXX XXX',F.phone,{tel:1}))}${field('Amount',inp('amt','0',F.amt,{num:1,suf:'Ksh'}))}`:`${field('Paybill name',inp('paybillName','Enter Paybill or business name',F.paybillName))}${field('Amount',inp('amt','0',F.amt,{num:1,suf:'Ksh'}))}`;
- return bar('Lipa na M-PESA')+tabs([['till','Buy Goods'],['bill','Paybill'],['pochi','Pochi la Biashara']],t,'tabk')+`<div class="form">${body}${methods()}<button class="primary" data-a="submitPay">Continue</button><button class="second" data-a="scan">${'Scan a code'}</button></div>`};
+V.pay=()=>{F.method='mpesa';const t=F.tab||'till';
+ const qr='<span class="lipa-icon qr"><i></i><i></i><i></i><i></i></span>';
+ const search='<span class="lipa-icon search"></span>';
+ const contact='<span class="lipa-icon contact">♙</span>';
+ const body=t==='till'?field('Enter till number',`<div class="lipa-input"><input id="f-till" data-f="till" inputmode="numeric" placeholder="Enter till number" value="${esc(F.till||'')}">${qr}</div>`)+field('Enter amount',`<div class="lipa-input"><input id="f-amt" data-f="amt" inputmode="decimal" placeholder="0" value="${esc(F.amt||'')}"><span class="lipa-ksh">Ksh</span></div>`)+`<div class="lipa-balance">Balance: Ksh ******* </div>`
+ :t==='bill'?field('Enter paybill',`<div class="lipa-input"><input id="f-paybill" data-f="paybill" inputmode="numeric" placeholder="Enter paybill" value="${esc(F.paybill||'')}">${search}span class="lipa-separator"></span>${qr}</div>`)+field('Enter account number',`<div class="lipa-input"><input id="f-account" data-f="account" placeholder="Enter account number" value="${esc(F.account||'')}"></div>`)+field('Enter amount',`<div class="lipa-input"><input id="f-amt" data-f="amt" inputmode="decimal" placeholder="0" value="${esc(F.amt||'')}"><span class="lipa-ksh">Ksh</span></div>`)+`<div class="lipa-balance">Balance: Ksh ******* - Fuliza: ******* </div>`
+ :field('Enter Phone Number',`<div class="lipa-input"><input id="f-phone" data-f="phone" inputmode="tel" placeholder="Enter Phone Number" value="${esc(F.phone||'')}">${contact}</div>`)+field('Enter Amount',`<div class="lipa-input"><input id="f-amt" data-f="amt" inputmode="decimal" placeholder="0" value="${esc(F.amt||'')}"><span class="lipa-ksh">Ksh</span></div>`)+`<div style="height:14px"></div>`;
+ const specs=t==='pochi'?[['mpesa','M-PESA','Bal. Ksh. 0.0','mpesa'],['shiriki','Shiriki Pay','Select','shiriki']]:[['mpesa','M-PESA','Ksh. *******','mpesa'],['bonga','Bonga Points','Ksh. 2','bonga'],['shiriki','Shiriki Pay','Select','shiriki']];
+ const cards=specs.map(([key,title,sub,kind])=>`<button class="lipa-method ${F.method===key?'on':''}" data-a="lipaMethod" data-m="${key}"><span class="lipa-check">${F.method===key?'✓':''}</span><span class="lipa-brand ${kind}">${kind==='mpesa'?'':kind==='bonga'?'◉':'S'}</span><b>${title}</b><small>${sub}</small></button>`).join('');
+ return bar('Lipa na M-PESA')+`<div class="lipa-tabs">${[['till','Buy Goods'],['bill','Paybill'],['pochi','Pochi la Bi...']].map(([k,n])=>`<button class="${t===k?'on':''}" data-a="tabk" data-k="${k}">${n}</button>`).join('')}</div>
+ <section class="lipa-favourites"><div class="lipa-fav-head"><b>Favourites</b><span>View All</span></div><button class="lipa-add-fav" data-a="addfav"><span>+</span><small>Add</small></button></section>
+ <div class="lipa-form">${body}<h2>Select Payment Method</h2><div class="lipa-methods">${cards}</div><button class="lipa-continue" data-a="submitPay">Continue</button>${t==='till'?'<h2 class="lipa-do-more">Do More</h2>':''}</div>`;
+};
 
 V.withdraw=()=>bar('Withdraw Cash')+`<div class="form">${field('Agent number',inp('agent','Enter agent number',F.agent,{tel:1}))}${field('Amount',inp('amt','0',F.amt,{num:1,suf:'Ksh'}))}<div class="hint" id="hint">Withdrawals come from your wallet only.</div><button class="primary" data-a="submitWd">Continue</button></div>`;
 
@@ -416,6 +467,7 @@ const A={
  hide(){S.hide=!S.hide;render()},fold(){S.expand=!S.expand;render()},
  theme(){const d=document.documentElement,dark=(d.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';d.dataset.theme=dark?'light':'dark';render()},
  meth(t){F.method=t.dataset.m;document.querySelectorAll('.meth button').forEach(b=>b.classList.toggle('on',b===t))},
+ lipaMethod(t){F.method=t.dataset.m;document.querySelectorAll('.lipa-method').forEach(b=>{const on=b===t;b.classList.toggle('on',on);const c=b.querySelector('.lipa-check');if(c)c.textContent=on?'✓':''})},
  acc(t){F.open=F.open===t.dataset.k?null:t.dataset.k;render()},
  recharge(t){go(t.dataset.g,t.dataset.t?{tab:t.dataset.t}:{})},
  tabk(t){const k=t.dataset.k;F=Object.assign({},F,{tab:k});render()},
@@ -444,13 +496,13 @@ const A={
   for(const r of rs)if(!need(phoneOK(r.p)&&+r.a>0,'Check each phone number and amount'))return;
   const t=rs.reduce((s,r)=>s+(+r.a),0),f=rs.reduce((s,r)=>s+fee(+r.a),0);
   review({title:'Send to '+rs.length+' people',rows:rs.map(r=>[fmtPhone(r.p),money(+r.a)]),amt:t,fee:f,method:F.method||'wallet',done:'Money sent',tx:rs.map(r=>({k:'sent',t:'Sent to '+fmtPhone(r.p),s:'Group send',a:-(+r.a),f:fee(+r.a)}))})},
- submitPay(){const a=+F.amt,m=F.method||'wallet';
-  if((F.tab||'till')==='till'){if(!need((F.goodsName||'').trim(),'Enter the goods or merchant name'))return;
-   review({title:'Confirm Buy Goods payment',rows:[['Goods / merchant',F.goodsName.trim()]],displayName:F.goodsName.trim(),amt:a,method:m,done:'Payment made',tx:[{k:'paid',t:'Buy Goods · '+F.goodsName.trim(),s:F.goodsName.trim(),a:-a,f:0}]})}
+ submitPay(){const a=+F.amt,selected=F.method||'mpesa',m=selected==='mpesa'?'wallet':selected==='bonga'?'points':'partner';
+  if((F.tab||'till')==='till'){if(!need((F.till||'').trim(),'Enter till number'))return;
+   review({title:'Confirm Buy Goods payment',rows:[['Till number',F.till.trim()]],displayName:'Till '+F.till.trim(),amt:a,method:m,done:'Payment made',tx:[{k:'paid',t:'Buy Goods · Till '+F.till.trim(),s:'Till '+F.till.trim(),a:-a,f:0}]})}
   else if(F.tab==='pochi'){if(!need(phoneOK(F.phone||''),'Enter a valid Pochi phone number'))return;
-   review({title:'Confirm Pochi la Biashara payment',rows:[['Pochi phone number',fmtPhone(F.phone)]],amt:a,method:m,done:'Pochi payment made',tx:[{k:'paid',t:'Paid Pochi la Biashara',s:fmtPhone(F.phone),a:-a,f:0}]})}
-  else{if(!need((F.paybillName||'').trim(),'Enter the Paybill name'))return;
-   review({title:'Confirm bill payment',rows:[['Paybill name',F.paybillName.trim()]],displayName:F.paybillName.trim(),amt:a,method:m,done:'Bill paid',tx:[{k:'paid',t:'Paybill · '+F.paybillName.trim(),s:F.paybillName.trim(),a:-a,f:0}]})}},
+   review({title:'Confirm Pochi la Biashara payment',rows:[['Phone number',fmtPhone(F.phone)]],displayName:fmtPhone(F.phone),amt:a,method:m,done:'Pochi payment made',tx:[{k:'paid',t:'Paid Pochi la Biashara',s:fmtPhone(F.phone),a:-a,f:0}]})}
+  else{if(!need((F.paybill||'').trim(),'Enter paybill'))return;if(!need((F.account||'').trim(),'Enter account number'))return;
+   review({title:'Confirm bill payment',rows:[['Paybill',F.paybill.trim()],['Account number',F.account.trim()]],displayName:'Paybill '+F.paybill.trim(),amt:a,method:m,done:'Bill paid',tx:[{k:'paid',t:'Paybill '+F.paybill.trim(),s:'Account '+F.account.trim(),a:-a,f:0}]})}},
  submitWd(){if(!need(/^\d{5,6}$/.test(F.agent||''),'Enter a valid agent number'))return;const a=+F.amt,f=Math.round(a*0.011);
   review({title:'Confirm withdrawal',rows:[['Agent',F.agent]],amt:a,fee:f,method:'wallet',done:'Withdrawal approved',tx:[{k:'cash',t:'Withdrawal at agent '+F.agent,s:'Agent '+F.agent,a:-a,f}]})},
  submitAir(){const own=F.who!=='other';if(!own&&!need(phoneOK(F.phone||''),'Enter a valid phone number'))return;const a=+F.amt;if(!need(a>=5,'Minimum top-up is Ksh 5'))return;
