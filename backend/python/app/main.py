@@ -201,6 +201,8 @@ def create_transfer(body: TransferRequest, user=Depends(current_user)):
 import base64
 from datetime import datetime, timezone
 import httpx
+from zoneinfo import ZoneInfo
+from psycopg.types.json import Jsonb
 from fastapi import Request
 
 class MpesaStkRequest(BaseModel):
@@ -249,7 +251,7 @@ async def mpesa_stk_push(body: MpesaStkRequest, user=Depends(current_user)):
         phone = normalize_phone(body.phone)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
-    timestamp = datetime.now(timezone.utc).astimezone().strftime("%Y%m%d%H%M%S")
+    timestamp = datetime.now(ZoneInfo("Africa/Nairobi")).strftime("%Y%m%d%H%M%S")
     password = base64.b64encode(
         f"{settings.daraja_shortcode}{settings.daraja_passkey}{timestamp}".encode()
     ).decode()
@@ -304,7 +306,7 @@ async def mpesa_stk_push(body: MpesaStkRequest, user=Depends(current_user)):
         with db_connection() as conn:
             conn.execute(
                 "UPDATE mpesa_stk_payments SET status='request_failed', provider_response=%s WHERE id=%s",
-                (json.dumps(result), payment["id"]),
+                (Jsonb(result), payment["id"]),
             )
         raise HTTPException(status_code=502, detail=result.get("ResponseDescription", "Daraja rejected the STK request"))
 
@@ -360,8 +362,8 @@ async def mpesa_callback(request: Request):
                    WHERE id=%s""",
                 (
                     status, result_code, callback.get("ResultDesc", ""),
-                    metadata.get("MpesaReceiptNumber"), json.dumps(metadata),
-                    json.dumps(payload), payment["id"],
+                    metadata.get("MpesaReceiptNumber"), Jsonb(metadata),
+                    Jsonb(payload), payment["id"],
                 ),
             )
     return {"ResultCode": 0, "ResultDesc": "Callback recorded"}
