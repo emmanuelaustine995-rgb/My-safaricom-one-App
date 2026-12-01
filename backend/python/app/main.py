@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import uuid4
 import jwt
 import psycopg
 from psycopg.rows import dict_row
@@ -117,3 +118,69 @@ def wallet_transactions(user=Depends(current_user), limit: int = 20, offset: int
             (wallet["id"], limit, offset),
         ).fetchall()
     return {"transactions": rows, "limit": limit, "offset": offset}
+
+
+class TransferRequest(BaseModel):
+    recipient_phone: str = Field(min_length=8, max_length=20)
+    amount_minor: int = Field(gt=0, le=100000000)
+    idempotency_key: str = Field(min_length=8, max_length=100)
+    description: str = Field(default="Wallet transfer", max_length=120)
+
+@app.post("/api/wallet/transfers", status_code=201)
+def create_transfer(body: TransferRequest, user=Depends(current_user)):
+    try:
+        recipient_phone = normalize_phone(body.recipient_phone)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+    try:
+        with db_connection() as conn:
+            with conn.transaction():
+                sender = conn.execute("SELECT id, balance_minor FROM wallets WHERE user_id=%s", (user["id"],)).fetchone()
+                if sender is None:
+                    raise HTTPException(status_code=404, detail="Wallet not found")
+
+                previous = conn.execute(
+                    "SELECT reference, amount_minor, status FROM wallet_transfers WHERE sender_wallet_id=%s AND idempotency_key=%s",
+                    (sender["id"], body.idempotency_key),
+                ).fetchone()
+                if previous:
+                    if previous["amount_minor"] != body.amount_minor:
+                        raise HTTPException(status_code=409, detail="Idempotency key was already used for a different amount")
+                    return {"transfer": previous, "replayed": True}
+
+                recipient = conn.execute(
+                    "SELECT w.id FROM wallets w JOIN app_users u ON u.id=w.user_id WHERE u.phone_e164=%s",
+                    (recipient_phone,),
+                ).fetchone()
+                if recipient is None:
+                    raise HTTPException(status_code=404, detail="Recipient wallet not found")
+                if recipient["id"] == sender["id"]:
+                    raise HTTPException(status_code=422, detail="You cannot transfer to your own wallet")
+
+                locked = conn.execute(
+                    "SELECT id, balance_minor FROM wallets WHERE id IN (%s,%s) ORDER BY id FOR UPDATE",
+                    (sender["id"], recipient["id"]),
+                ).fetchall()
+                balances = {row["id"]: row["balance_minor"] for row in locked}
+                if balances[sender["id"]] < body.amount_minor:
+                    raise HTTPException(status_code=409, detail="Insufficient wallet balance")
+
+                reference = uuid4().hex.upper()
+                conn.execute("UPDATE wallets SET balance_minor=balance_minor-%s WHERE id=%s", (body.amount_minor, sender["id"]))
+                conn.execute("UPDATE wallets SET balance_minor=balance_minor+%s WHERE id=%s", (body.amount_minor, recipient["id"]))
+                conn.execute(
+                    "INSERT INTO wallet_transfers (sender_wallet_id,recipient_wallet_id,amount_minor,idempotency_key,reference) VALUES (%s,%s,%s,%s,%s)",
+                    (sender["id"], recipient["id"], body.amount_minor, body.idempotency_key, reference),
+                )
+                conn.execute(
+                    "INSERT INTO ledger_transactions (wallet_id,direction,amount_minor,status,reference,description) VALUES (%s,'debit',%s,'posted',%s,%s),(%s,'credit',%s,'posted',%s,%s)",
+                    (sender["id"], body.amount_minor, reference + "-D", body.description, recipient["id"], body.amount_minor, reference + "-C", body.description),
+                )
+                conn.execute(
+                    "INSERT INTO audit_logs (actor_user_id,action,metadata) VALUES (%s,'wallet.transfer.posted',jsonb_build_object('reference',%s,'amount_minor',%s))",
+                    (user["id"], reference, body.amount_minor),
+                )
+        return {"transfer": {"reference": reference, "amount_minor": body.amount_minor, "status": "posted"}, "replayed": False}
+    except psycopg.errors.UniqueViolation:
+        raise HTTPException(status_code=409, detail="This transfer request was already submitted; check transaction history")
