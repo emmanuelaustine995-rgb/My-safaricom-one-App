@@ -1,5 +1,4 @@
 from typing import Annotated
-import json
 from uuid import uuid4
 import jwt
 import psycopg
@@ -316,7 +315,7 @@ async def mpesa_stk_push(body: MpesaStkRequest, user=Depends(current_user)):
                SET status='pending', merchant_request_id=%s, checkout_request_id=%s,
                    provider_response=%s
                WHERE id=%s""",
-            (result.get("MerchantRequestID"), result["CheckoutRequestID"], json.dumps(result), payment["id"]),
+            (result.get("MerchantRequestID"), result["CheckoutRequestID"], Jsonb(result), payment["id"]),
         )
     return {
         "status": "pending",
