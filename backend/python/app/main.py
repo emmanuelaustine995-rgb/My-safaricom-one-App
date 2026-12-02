@@ -3,7 +3,7 @@ from uuid import uuid4
 import jwt
 import psycopg
 from psycopg.rows import dict_row
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
@@ -61,6 +61,7 @@ def health():
 
 
 class DemoPaymentSmsRequest(BaseModel):
+    phone: str = Field(min_length=8, max_length=20)
     transaction_type: str = Field(pattern=r"^(send|till|pochi)$")
     recipient_name: str = Field(min_length=1, max_length=100)
     recipient_phone: str = Field(default="", max_length=20)
@@ -70,17 +71,33 @@ class DemoPaymentSmsRequest(BaseModel):
     reference: str = Field(min_length=4, max_length=40)
 
 
+# Lightweight per-IP throttle for this public, database-free demo notification route.
+_demo_sms_attempts: dict[str, list[float]] = {}
+
 @app.post("/api/notifications/demo-payment-sms")
-async def notify_demo_payment(body: DemoPaymentSmsRequest, user=Depends(current_user)):
-    """Send a clearly labelled demo receipt SMS to the user's registered phone."""
+async def notify_demo_payment(body: DemoPaymentSmsRequest, request: Request):
+    """Send a demo receipt to the phone number registered in the local demo account."""
+    import time
     from datetime import datetime
     from zoneinfo import ZoneInfo
 
-    kind = body.transaction_type
+    client_ip = request.client.host if request.client else "unknown"
+    now = time.monotonic()
+    recent = [stamp for stamp in _demo_sms_attempts.get(client_ip, []) if now - stamp < 600]
+    if len(recent) >= 3:
+        raise HTTPException(status_code=429, detail="SMS demo limit reached. Try again in 10 minutes.")
+    recent.append(now)
+    _demo_sms_attempts[client_ip] = recent
+
+    try:
+        destination = normalize_phone(body.phone)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
     recipient_name = body.recipient_name.strip()
-    verb = "paid to" if kind == "till" else "sent to"
+    verb = "paid to" if body.transaction_type == "till" else "sent to"
     time_text = datetime.now(ZoneInfo("Africa/Nairobi")).strftime("%-d/%-m/%y at %-I:%M %p")
-    recipient_line = f"{recipient_name}"
+    recipient_line = recipient_name
     if body.recipient_phone.strip():
         try:
             recipient_line += f" ({normalize_phone(body.recipient_phone)})"
@@ -93,29 +110,33 @@ async def notify_demo_payment(body: DemoPaymentSmsRequest, user=Depends(current_
         f"Transaction cost, Ksh{body.transaction_cost_kes:,.2f}. "
         f"This is a simulation only; no real M-PESA money was moved."
     )
-    result = await send_sms(user["phone_e164"], message)
+    result = await send_sms(destination, message)
     return {
         "status": "accepted_by_gateway",
         "message_id": result.get("message_id"),
-        "sent_to": user["phone_e164"],
+        "sent_to": destination,
         "note": "TalkSasa accepted the SMS request; handset delivery is not guaranteed.",
     }
 
 
 @app.post("/api/notifications/test-sms")
-async def test_talksasa_sms(user=Depends(current_user)):
-    """Send a test SMS only to the authenticated user's registered phone number."""
-    recipient_phone = user["phone_e164"]
-    result = await send_sms(
-        recipient_phone,
-        "MY ONE APP DEMO: TalkSasa connection test. This is a test message; no money was sent.",
-    )
-    return {
-        "status": "accepted_by_gateway",
-        "message_id": result.get("message_id"),
-        "sent_to": recipient_phone,
-        "note": "Gateway acceptance is not confirmation of handset delivery.",
-    }
+async def test_talksasa_sms(body: dict, request: Request):
+    """Send a connection-test SMS to the phone entered on the local demo account."""
+    import time
+    phone = str(body.get("phone", ""))
+    client_ip = request.client.host if request.client else "unknown"
+    now = time.monotonic()
+    recent = [stamp for stamp in _demo_sms_attempts.get(client_ip, []) if now - stamp < 600]
+    if len(recent) >= 3:
+        raise HTTPException(status_code=429, detail="SMS demo limit reached. Try again in 10 minutes.")
+    recent.append(now)
+    _demo_sms_attempts[client_ip] = recent
+    try:
+        destination = normalize_phone(phone)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    result = await send_sms(destination, "MY ONE APP DEMO: TalkSasa connection test. This is a test message; no money was sent.")
+    return {"status": "accepted_by_gateway", "message_id": result.get("message_id"), "sent_to": destination}
 
 @app.get("/health/database")
 def database_health():
