@@ -61,17 +61,18 @@ def health():
 
 @app.post("/api/notifications/test-sms")
 async def test_talksasa_sms(user=Depends(current_user)):
-    """Send one fixed test SMS to the configured account owner, never to a client-supplied number."""
-    if not settings.talksasa_notify_phone:
-        raise HTTPException(status_code=503, detail="TALKSASA_NOTIFY_PHONE is not configured")
-    try:
-        owner_phone = normalize_phone(settings.talksasa_notify_phone)
-    except ValueError:
-        raise HTTPException(status_code=503, detail="TALKSASA_NOTIFY_PHONE is not a valid Kenyan/international phone number")
-    if user["phone_e164"] != owner_phone:
-        raise HTTPException(status_code=403, detail="Only the configured account owner can run the SMS test")
-    result = await send_sms(owner_phone, "MY ONE APP DEMO: TalkSasa connection test. This is a test message; no money was sent.")
-    return {"status": "accepted_by_gateway", "message_id": result.get("message_id"), "note": "Gateway acceptance is not confirmation of handset delivery."}
+    """Send a test SMS only to the authenticated user's registered phone number."""
+    recipient_phone = user["phone_e164"]
+    result = await send_sms(
+        recipient_phone,
+        "MY ONE APP DEMO: TalkSasa connection test. This is a test message; no money was sent.",
+    )
+    return {
+        "status": "accepted_by_gateway",
+        "message_id": result.get("message_id"),
+        "sent_to": recipient_phone,
+        "note": "Gateway acceptance is not confirmation of handset delivery.",
+    }
 
 @app.get("/health/database")
 def database_health():
@@ -206,22 +207,23 @@ async def create_transfer(body: TransferRequest, user=Depends(current_user)):
                     "INSERT INTO audit_logs (actor_user_id,action,metadata) VALUES (%s,'wallet.transfer.posted',jsonb_build_object('reference',%s,'amount_minor',%s))",
                     (user["id"], reference, body.amount_minor),
                 )
-        sms_status = "not_configured"
-        if settings.talksasa_notify_phone:
-            try:
-                notify_phone = normalize_phone(settings.talksasa_notify_phone)
-                amount_kes = body.amount_minor / 100
-                sms_message = (
-                    f"MY ONE APP DEMO: Transfer completed. "
-                    f"To: {recipient['full_name']} ({recipient_phone}). "
-                    f"Amount: KES {amount_kes:,.2f}. "
-                    f"Reference: {reference}. This is an app demo, not an M-PESA transaction."
-                )
-                await send_sms(notify_phone, sms_message)
-                sms_status = "accepted_by_gateway"
-            except (ValueError, HTTPException):
-                # The ledger transfer is already committed. SMS failure must not reverse it.
-                sms_status = "failed"
+        # Notify the authenticated sender on the phone number saved to their account.
+        # Never accept a notification destination from the browser/request body.
+        sms_status = "failed"
+        try:
+            notify_phone = user["phone_e164"]
+            amount_kes = body.amount_minor / 100
+            sms_message = (
+                f"MY ONE APP DEMO: Transfer completed. "
+                f"To: {recipient['full_name']} ({recipient_phone}). "
+                f"Amount: KES {amount_kes:,.2f}. "
+                f"Reference: {reference}. This is an app demo, not an M-PESA transaction."
+            )
+            await send_sms(notify_phone, sms_message)
+            sms_status = "accepted_by_gateway"
+        except (ValueError, HTTPException):
+            # The ledger transfer is already committed. SMS failure must not reverse it.
+            sms_status = "failed"
         return {
             "transfer": {"reference": reference, "amount_minor": body.amount_minor, "status": "posted"},
             "replayed": False,
