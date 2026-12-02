@@ -604,19 +604,28 @@ async function confirmPay(){const o=window._o,p=$('#pin').value;
  if(o.after)o.after();
  window._paidReceipt={o,made,total,method:o.method};
  let smsNotice='';
- if(o.title==='Confirm send'){
-  const recipientPhone=(o.rows||[]).find(r=>r[0]==='Number')?.[1]||'';
+ const isSend=o.title==='Confirm send';
+ const isTill=!!o.lipaReceipt?.isTill;
+ const isPochi=!!o.lipaReceipt&&!isTill&&o.title==='Confirm Pochi la Biashara payment';
+ if(isSend||isTill||isPochi){
+  const recipientPhone=isSend
+   ?((o.rows||[]).find(r=>r[0]==='Number')?.[1]||'')
+   :(isPochi?((o.rows||[]).find(r=>r[0]==='Phone number')?.[1]||''):'');
+  const recipientName=isSend?(o.recipientName||'Recipient'):(o.lipaReceipt?.recipient||'Recipient');
   try{
-   await apiRequest('/api/notifications/demo-send-sms',{
-    recipient_name:o.recipientName||'Recipient',
+   await apiRequest('/api/notifications/demo-payment-sms',{
+    transaction_type:isTill?'till':(isPochi?'pochi':'send'),
+    recipient_name:recipientName,
     recipient_phone:recipientPhone,
     amount_kes:o.amt,
+    transaction_cost_kes:o.fee||0,
+    new_demo_balance_kes:S.wallet,
     reference:made[0]?.id||rid()
    });
-   smsNotice='Demo confirmation SMS accepted by TalkSasa.';
-  }catch(err){smsNotice='Demo send completed, but SMS could not be sent: '+err.message}
+   smsNotice='Demo receipt SMS accepted by TalkSasa.';
+  }catch(err){smsNotice='Payment completed, but SMS could not be sent: '+err.message}
  }
- if(o.lipaReceipt){displayLipaReceipt(o.lipaReceipt,o,made[0]);return}
+ if(o.lipaReceipt){displayLipaReceipt(o.lipaReceipt,o,made[0]);if(smsNotice)toast(smsNotice);return}
  if(o.askRecipientName){const phone=(o.rows||[]).find(r=>r[0]==='Number')?.[1]||'';displayPaymentReceipt(o.recipientName||'Recipient',phone);if(smsNotice)toast(smsNotice);return}
  const label=o.displayName||(o.rows||[]).map(r=>r[1]).filter(Boolean).join(', ')||o.title||'Transaction';displayPaymentReceipt(label,'');if(smsNotice)toast(smsNotice);}
 function receiptTimestamp(d){const day=d.getDate(),suffix=day%10===1&&day!==11?'st':day%10===2&&day!==12?'nd':day%10===3&&day!==13?'rd':'th';return day+suffix+' '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})+' | '+d.toLocaleTimeString('en-KE',{hour:'numeric',minute:'2-digit'}).toLowerCase()}
