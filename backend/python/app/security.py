@@ -44,3 +44,18 @@ def read_access_token(token: str) -> int:
     if not subject or not subject.isdigit():
         raise jwt.InvalidTokenError("Invalid subject")
     return int(subject)
+
+
+def hash_transaction_pin(pin: str) -> str:
+    if not re.fullmatch(r"\\d{4,6}", pin):
+        raise ValueError("Transaction PIN must contain 4 to 6 digits")
+    return _password_hash.hash(pin)
+
+
+def verify_transaction_pin(pin: str, pin_hash: str) -> bool:
+    if not re.fullmatch(r"\\d{4,6}", pin):
+        return False
+    try:
+        return _password_hash.verify(pin, pin_hash)
+    except Exception:
+        return False
