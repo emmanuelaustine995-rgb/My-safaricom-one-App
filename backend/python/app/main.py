@@ -60,25 +60,38 @@ def health():
     return {"status": "ok", "service": "python-api"}
 
 
-class DemoSendSmsRequest(BaseModel):
+class DemoPaymentSmsRequest(BaseModel):
+    transaction_type: str = Field(pattern=r"^(send|till|pochi)$")
     recipient_name: str = Field(min_length=1, max_length=100)
-    recipient_phone: str = Field(min_length=8, max_length=20)
+    recipient_phone: str = Field(default="", max_length=20)
     amount_kes: float = Field(gt=0, le=1000000)
+    transaction_cost_kes: float = Field(default=0, ge=0, le=100000)
+    new_demo_balance_kes: float = Field(ge=0, le=100000000)
     reference: str = Field(min_length=4, max_length=40)
 
 
-@app.post("/api/notifications/demo-send-sms")
-async def notify_demo_send(body: DemoSendSmsRequest, user=Depends(current_user)):
-    """Notify the sender's registered phone after a successful local demo send."""
-    try:
-        recipient_phone = normalize_phone(body.recipient_phone)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc))
-    reference = body.reference.strip()
+@app.post("/api/notifications/demo-payment-sms")
+async def notify_demo_payment(body: DemoPaymentSmsRequest, user=Depends(current_user)):
+    """Send a clearly labelled demo receipt SMS to the user's registered phone."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    kind = body.transaction_type
+    recipient_name = body.recipient_name.strip()
+    verb = "paid to" if kind == "till" else "sent to"
+    time_text = datetime.now(ZoneInfo("Africa/Nairobi")).strftime("%-d/%-m/%y at %-I:%M %p")
+    recipient_line = f"{recipient_name}"
+    if body.recipient_phone.strip():
+        try:
+            recipient_line += f" ({normalize_phone(body.recipient_phone)})"
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
     message = (
-        f"MY ONE APP DEMO: Your demo send of KES {body.amount_kes:,.2f} "
-        f"to {body.recipient_name.strip()} ({recipient_phone}) was completed. "
-        f"Reference: {reference}. No real M-PESA money was sent."
+        f"MY ONE APP DEMO: {body.reference} Confirmed. "
+        f"Ksh{body.amount_kes:,.2f} {verb} {recipient_line} on {time_text}. "
+        f"New demo wallet balance is Ksh{body.new_demo_balance_kes:,.2f}. "
+        f"Transaction cost, Ksh{body.transaction_cost_kes:,.2f}. "
+        f"This is a simulation only; no real M-PESA money was moved."
     )
     result = await send_sms(user["phone_e164"], message)
     return {
