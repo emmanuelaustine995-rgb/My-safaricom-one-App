@@ -60,6 +60,35 @@ def health():
     return {"status": "ok", "service": "python-api"}
 
 
+class DemoSendSmsRequest(BaseModel):
+    recipient_name: str = Field(min_length=1, max_length=100)
+    recipient_phone: str = Field(min_length=8, max_length=20)
+    amount_kes: float = Field(gt=0, le=1000000)
+    reference: str = Field(min_length=4, max_length=40)
+
+
+@app.post("/api/notifications/demo-send-sms")
+async def notify_demo_send(body: DemoSendSmsRequest, user=Depends(current_user)):
+    """Notify the sender's registered phone after a successful local demo send."""
+    try:
+        recipient_phone = normalize_phone(body.recipient_phone)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    reference = body.reference.strip()
+    message = (
+        f"MY ONE APP DEMO: Your demo send of KES {body.amount_kes:,.2f} "
+        f"to {body.recipient_name.strip()} ({recipient_phone}) was completed. "
+        f"Reference: {reference}. No real M-PESA money was sent."
+    )
+    result = await send_sms(user["phone_e164"], message)
+    return {
+        "status": "accepted_by_gateway",
+        "message_id": result.get("message_id"),
+        "sent_to": user["phone_e164"],
+        "note": "TalkSasa accepted the SMS request; handset delivery is not guaranteed.",
+    }
+
+
 @app.post("/api/notifications/test-sms")
 async def test_talksasa_sms(user=Depends(current_user)):
     """Send a test SMS only to the authenticated user's registered phone number."""
