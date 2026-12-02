@@ -594,9 +594,9 @@ function review(o){ // {title,rows,amt,fee,method,tx:[...],after}
  if(!canPay(o.method,total))return toast(`Not enough ${mName[o.method]} balance`);
  window._o=o;
  sheet(`<h2>${esc(o.title)}</h2><div>${o.rows.concat([['Amount',money(o.amt)],['Fee',money(o.fee||0)],['Total',money(total)],['Paying with',mName[o.method]]]).map(([k,v])=>`<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
- ${field('Enter your registered My One App PIN',`<div class="inp"><input id="pin" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>`)}<div class="err" id="err">Enter the PIN you created when registering.</div><button class="primary" data-a="confirm">Confirm</button><button class="second" data-a="close">Cancel</button>`)}
+ ${field('Enter your registered My One App PIN',`<div class="inp"><input id="pin" class="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off"></div>`)}<div class="err" id="err">Enter the PIN you created when registering.</div><button class="primary" data-a="confirm">Confirm</button><button class="second" data-a="close">Cancel</button>`)}
 async function confirmPay(){const o=window._o,p=$('#pin').value;
- if(!/^\d{4}$/.test(p)){$('#err').textContent='Enter 4 digits.';return}
+ if(!/^\d{4,6}$/.test(p)){$('#err').textContent='Enter 4 to 6 digits.';return}
  const confirmButton=document.querySelector('[data-a="confirm"]');if(confirmButton)confirmButton.disabled=true;
  try{await apiRequest('/api/auth/verify-transaction-pin',{transaction_pin:p})}catch(err){$('#err').textContent=err.message;if(confirmButton)confirmButton.disabled=false;return}
  const total=o.amt+(o.fee||0);if(!canPay(o.method,total)){$('#err').textContent='Balance too low.';if(confirmButton)confirmButton.disabled=false;return}
