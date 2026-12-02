@@ -292,43 +292,57 @@ nav.tabbar button.on{color:var(--accent)}
 <div id="toast" role="status"></div>
 <script>
 if(!document.documentElement.dataset.theme)document.documentElement.dataset.theme="dark";
-const API_BASE='https://my-safaricom-one-app-dkyh.onrender.com';
 let authToken='',authUser=null,authMode='register',authBusy=false;
-try{authToken=sessionStorage.getItem('myone_access_token')||'';authUser=JSON.parse(sessionStorage.getItem('myone_user')||'null')}catch(e){}
-async function apiRequest(path,body){
- const response=await fetch(API_BASE+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(authToken?{Authorization:'Bearer '+authToken}:{})},...(body?{body:JSON.stringify(body)}:{})});
- const data=await response.json().catch(()=>({detail:'The API returned an unreadable response.'}));
- if(!response.ok)throw new Error(data.detail||('Request failed ('+response.status+')'));
- return data;
+try{authToken=sessionStorage.getItem('myone_demo_session')||'';authUser=JSON.parse(sessionStorage.getItem('myone_demo_user')||'null')}catch(e){}
+async function localDigest(value){
+ const bytes=new TextEncoder().encode(String(value));
+ const hash=await crypto.subtle.digest('SHA-256',bytes);
+ return Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join('');
 }
+function localAccounts(){try{return JSON.parse(localStorage.getItem('myone_demo_accounts')||'{}')}catch(e){return {}}}
 function renderAuth(message=''){
  const registering=authMode==='register';
  $('#app').innerHTML=`<section style="min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:18px">
-  <div style="text-align:center"><div style="font-size:38px">◉</div><h1 style="font-size:28px;margin:8px 0">My One App</h1><p style="color:var(--muted);margin:0">Secure account access</p></div>
+  <div style="text-align:center"><div style="font-size:38px">◉</div><h1 style="font-size:28px;margin:8px 0">My One App</h1><p style="color:var(--muted);margin:0">Demo account access</p></div>
   <div style="background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px">
    <h2 style="margin-bottom:6px">${registering?'Create your account':'Welcome back'}</h2>
-   <p style="color:var(--muted);font-size:12px;margin:0 0 16px">${registering?'Register with your phone number and create your own app transaction PIN.':'Sign in with your registered phone number and password.'}</p>
+   <p style="color:var(--muted);font-size:12px;margin:0 0 16px">${registering?'Enter your details and create a 4 to 6 digit app PIN.':'Sign in with your registered phone number and app PIN.'}</p>
    <form id="auth-form" style="display:grid;gap:12px">
     ${registering?'<label>Full name<input name="full_name" required minlength="2" autocomplete="name" placeholder="Your full name" style="width:100%;padding:13px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);margin-top:5px"></label>':''}
     <label>Phone number<input name="phone" required autocomplete="tel" inputmode="tel" placeholder="07XXXXXXXX or +2547XXXXXXXX" style="width:100%;padding:13px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);margin-top:5px"></label>
-    <label>Password<input name="password" required type="password" minlength="${registering?10:1}" autocomplete="${registering?'new-password':'current-password'}" placeholder="${registering?'At least 10 characters':'Your password'}" style="width:100%;padding:13px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);margin-top:5px"></label>
-    ${registering?'<label>Create transaction PIN<input name="transaction_pin" required type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" placeholder="4 to 6 digits" style="width:100%;padding:13px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);margin-top:5px"><small style="color:var(--muted)">This is your My One App PIN, not your M-PESA PIN.</small></label>':''}
+    <label>${registering?'Create transaction PIN':'Transaction PIN'}<input name="transaction_pin" required type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" autocomplete="off" placeholder="4 to 6 digits" style="width:100%;padding:13px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);margin-top:5px"><small style="color:var(--muted)">This is a My One App demo PIN, not your actual M-PESA PIN.</small></label>
     <div id="auth-error" role="alert" style="color:var(--bad);min-height:18px;font-size:12px">${esc(message)}</div>
     <button class="primary" type="submit" ${authBusy?'disabled':''}>${authBusy?'Please wait…':registering?'Create account':'Sign in'}</button>
    </form>
    <button type="button" id="auth-switch" style="margin-top:16px;color:var(--accent);width:100%">${registering?'Already registered? Sign in':'New to My One App? Create account'}</button>
   </div>
-  <p style="font-size:11px;color:var(--muted);text-align:center">Demo wallet only. This app does not collect or use your actual M-PESA PIN.</p>
+  <p style="font-size:11px;color:var(--muted);text-align:center">Demo mode: account details are saved on this browser only. No real money moves.</p>
  </section>`;
  $('#auth-switch').addEventListener('click',()=>{authMode=registering?'login':'register';renderAuth()});
  $('#auth-form').addEventListener('submit',submitAuth);
 }
 async function submitAuth(event){
- event.preventDefault();if(authBusy)return;const form=new FormData(event.currentTarget),data=Object.fromEntries(form.entries()),registering=authMode==='register';authBusy=true;renderAuth();
+ event.preventDefault();if(authBusy)return;
+ const data=Object.fromEntries(new FormData(event.currentTarget).entries());
+ const registering=authMode==='register',phone=String(data.phone||'').replace(/[\s()-]/g,'');
+ if(!/^\+?\d{8,15}$/.test(phone)){renderAuth('Enter a valid phone number.');return}
+ if(!/^\d{4,6}$/.test(data.transaction_pin||'')){renderAuth('Your PIN must contain 4 to 6 digits.');return}
+ authBusy=true;renderAuth();
  try{
-  const result=await apiRequest(registering?'/api/auth/register':'/api/auth/login',data);
-  authToken=result.access_token;authUser=result.user;
-  sessionStorage.setItem('myone_access_token',authToken);sessionStorage.setItem('myone_user',JSON.stringify(authUser));
+  const accounts=localAccounts(),key=phone.replace(/^\+/,'');
+  if(registering){
+   if(!String(data.full_name||'').trim()||String(data.full_name).trim().length<2)throw new Error('Enter your full name.');
+   if(accounts[key])throw new Error('An account with this phone number already exists. Sign in instead.');
+   accounts[key]={full_name:String(data.full_name).trim(),phone_e164:phone,pin_hash:await localDigest(data.transaction_pin)};
+   localStorage.setItem('myone_demo_accounts',JSON.stringify(accounts));
+   authUser={full_name:accounts[key].full_name,phone_e164:phone,pin_hash:accounts[key].pin_hash};
+  }else{
+   const account=accounts[key];
+   if(!account||account.pin_hash!==await localDigest(data.transaction_pin))throw new Error('Phone number or PIN is incorrect.');
+   authUser={full_name:account.full_name,phone_e164:account.phone_e164,pin_hash:account.pin_hash};
+  }
+  authToken='demo-local-session';
+  sessionStorage.setItem('myone_demo_session',authToken);sessionStorage.setItem('myone_demo_user',JSON.stringify(authUser));
   if(authUser.full_name)S.name=authUser.full_name;if(authUser.phone_e164)S.phone=authUser.phone_e164;
   authBusy=false;render();
  }catch(err){authBusy=false;renderAuth(err.message)}
@@ -598,7 +612,7 @@ function review(o){ // {title,rows,amt,fee,method,tx:[...],after}
 async function confirmPay(){const o=window._o,p=$('#pin').value;
  if(!/^\d{4,6}$/.test(p)){$('#err').textContent='Enter 4 to 6 digits.';return}
  const confirmButton=document.querySelector('[data-a="confirm"]');if(confirmButton)confirmButton.disabled=true;
- try{await apiRequest('/api/auth/verify-transaction-pin',{transaction_pin:p})}catch(err){$('#err').textContent=err.message;if(confirmButton)confirmButton.disabled=false;return}
+ try{if(!authUser?.pin_hash||authUser.pin_hash!==await localDigest(p))throw new Error('Incorrect My One App PIN.');}catch(err){$('#err').textContent=err.message||'Could not verify PIN.';if(confirmButton)confirmButton.disabled=false;return}
  const total=o.amt+(o.fee||0);if(!canPay(o.method,total)){$('#err').textContent='Balance too low.';if(confirmButton)confirmButton.disabled=false;return}
  debit(o.method,total);const made=o.tx.map(t=>{const x=Object.assign({id:rid(),d:new Date()},t);S.tx.unshift(x);return x});
  if(o.after)o.after();
