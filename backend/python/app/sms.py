@@ -37,18 +37,30 @@ async def send_sms(recipient: str, message: str) -> dict:
                 result = response.json()
             except ValueError:
                 result = {"provider_response": response.text[:500]}
-            # TalkSasa can return an application-level failure in an HTTP 200 response.
-            # Never report success unless the gateway explicitly accepts the request.
+            # TalkSasa v3 commonly returns status="success" with a queued message.
+            # Other account/API versions return status=true and responseCode 0200/0201.
             if isinstance(result, dict):
-                code = str(result.get("responseCode", result.get("response_code", "")))
-                provider_status = result.get("status")
-                if provider_status is False or (code and code not in ("0200", "0201")):
-                    reason = str(result.get("message", "SMS request was not accepted"))[:240]
+                status_value = result.get("status")
+                status_text = str(status_value).strip().lower()
+                code = str(result.get("responseCode", result.get("response_code", ""))).strip()
+                success = (
+                    status_value is True
+                    or status_text in ("success", "successful", "queued", "accepted")
+                    or code in ("0200", "0201")
+                )
+                if success:
+                    nested = result.get("data") if isinstance(result.get("data"), dict) else {}
+                    return {
+                        "accepted": True,
+                        "provider": "talksasa",
+                        "message_id": result.get("messageId") or result.get("message_id") or nested.get("messageId") or nested.get("message_id"),
+                        "result": result,
+                    }
+                if status_value is False or status_text in ("error", "failed", "failure", "rejected") or (code and code not in ("0200", "0201")):
+                    reason = str(result.get("message") or result.get("error") or "SMS request was not accepted")[:240]
                     raise HTTPException(status_code=502, detail=f"TalkSasa did not accept the SMS: {reason}")
-                if provider_status is True or code in ("0200", "0201"):
-                    return {"accepted": True, "provider": "talksasa", "message_id": result.get("messageId") or result.get("message_id"), "result": result}
             # An unrecognised response is not proof that the provider queued the SMS.
-            raise HTTPException(status_code=502, detail="TalkSasa returned an unrecognised response; check its API response format")
+            raise HTTPException(status_code=502, detail="TalkSasa returned an unrecognised response; check the API response format")
     except httpx.HTTPStatusError as exc:
         # Do not expose the API token or raw request headers in logs/responses.
         raise HTTPException(
