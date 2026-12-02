@@ -4,9 +4,13 @@ CREATE TABLE IF NOT EXISTS app_users (
     full_name TEXT NOT NULL,
     phone_e164 TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
+    transaction_pin_hash TEXT,
     role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer','admin')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Safe upgrade for databases created before transaction PIN support.
+ALTER TABLE app_users ADD COLUMN IF NOT EXISTS transaction_pin_hash TEXT;
 
 CREATE TABLE IF NOT EXISTS wallets (
     id BIGSERIAL PRIMARY KEY,
