@@ -25,13 +25,12 @@ The API Dockerfile is located at `backend/python/Dockerfile`. If Render logs say
 
 Set the variables listed in [backend/python/.env.example](backend/python/.env.example) on the API Web Service, not on the static site. Use a strong random `JWT_SECRET` of at least 32 characters and the Render PostgreSQL internal connection string for `DATABASE_URL`. Never commit API keys, passwords, or database URLs.
 
-For TalkSasa transaction alerts:
+For TalkSasa transaction alerts, configure these variables on the Python API Web Service:
 - `TALKSASA_API_KEY`: private TalkSasa API token
 - `TALKSASA_BASE_URL`: `https://bulksms.talksasa.com/api/v3`
 - `TALKSASA_SENDER_ID`: approved sender ID from TalkSasa
-- `TALKSASA_NOTIFY_PHONE`: the owner's own Kenyan number in international format, e.g. `+2547XXXXXXXX`
 
-After an authenticated wallet transfer is committed, the API sends one notification to the configured owner number. It does not send the alert to the transfer recipient. A repeated idempotent request does not send a duplicate alert. The API reports whether TalkSasa accepted the notification; gateway acceptance is not proof of handset delivery.
+There is no fixed notification-phone environment variable. The API uses the authenticated user's registered phone number from the database for that user's SMS test and transfer notification. The destination is never accepted from a browser-supplied field. A repeated idempotent transfer does not send a duplicate alert. The API reports whether TalkSasa accepted the notification; gateway acceptance is not proof of handset delivery.
 
 ## Database
 
