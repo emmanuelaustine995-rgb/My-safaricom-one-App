@@ -292,6 +292,13 @@ nav.tabbar button.on{color:var(--accent)}
 <div id="toast" role="status"></div>
 <script>
 if(!document.documentElement.dataset.theme)document.documentElement.dataset.theme="dark";
+const API_BASE='https://my-safaricom-one-app-dkyh.onrender.com';
+async function apiRequest(path,body){
+ const response=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ let data={};try{data=await response.json()}catch(e){}
+ if(!response.ok)throw new Error(data.detail||data.message||('SMS gateway request failed (HTTP '+response.status+')'));
+ return data;
+}
 let authToken='',authUser=null,authMode='register',authBusy=false;
 try{authToken=sessionStorage.getItem('myone_demo_session')||'';authUser=JSON.parse(sessionStorage.getItem('myone_demo_user')||'null')}catch(e){}
 async function localDigest(value){
@@ -628,6 +635,7 @@ async function confirmPay(){const o=window._o,p=$('#pin').value;
   const recipientName=isSend?(o.recipientName||'Recipient'):(o.lipaReceipt?.recipient||'Recipient');
   try{
    await apiRequest('/api/notifications/demo-payment-sms',{
+    phone:authUser.phone_e164,
     transaction_type:isTill?'till':(isPochi?'pochi':'send'),
     recipient_name:recipientName,
     recipient_phone:recipientPhone,
