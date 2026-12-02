@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 from .settings import settings
-from .security import normalize_phone, hash_password, verify_password, create_access_token, read_access_token
+from .security import normalize_phone, hash_password, verify_password, hash_transaction_pin, verify_transaction_pin, create_access_token, read_access_token
 from .sms import send_sms
 
 app = FastAPI(title="Wallet Demo API", version="0.2.0")
@@ -26,6 +26,7 @@ class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=100)
     phone: str = Field(min_length=8, max_length=20)
     password: str = Field(min_length=10, max_length=128)
+    transaction_pin: str = Field(pattern=r"^\d{4,6}$")
 
 class LoginRequest(BaseModel):
     phone: str = Field(min_length=8, max_length=20)
@@ -85,14 +86,15 @@ def register(body: RegisterRequest):
     try:
         phone = normalize_phone(body.phone)
         password_hash = hash_password(body.password)
+        transaction_pin_hash = hash_transaction_pin(body.transaction_pin)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     try:
         with db_connection() as conn:
             with conn.transaction():
                 user = conn.execute(
-                    "INSERT INTO app_users (full_name, phone_e164, password_hash) VALUES (%s,%s,%s) RETURNING id, full_name, phone_e164, role, created_at",
-                    (body.full_name.strip(), phone, password_hash),
+                    "INSERT INTO app_users (full_name, phone_e164, password_hash, transaction_pin_hash) VALUES (%s,%s,%s,%s) RETURNING id, full_name, phone_e164, role, created_at",
+                    (body.full_name.strip(), phone, password_hash, transaction_pin_hash),
                 ).fetchone()
                 conn.execute("INSERT INTO wallets (user_id, currency, balance_minor) VALUES (%s,'KES',0)", (user["id"],))
                 conn.execute("INSERT INTO audit_logs (actor_user_id, action, metadata) VALUES (%s,'account.registered', jsonb_build_object('channel','api'))", (user["id"],))
@@ -118,6 +120,17 @@ def login(body: LoginRequest):
 @app.get("/api/auth/me")
 def me(user=Depends(current_user)):
     return {"user": user}
+
+class TransactionPinRequest(BaseModel):
+    transaction_pin: str = Field(pattern=r"^\d{4,6}$")
+
+@app.post("/api/auth/verify-transaction-pin")
+def verify_my_transaction_pin(body: TransactionPinRequest, user=Depends(current_user)):
+    with db_connection() as conn:
+        record = conn.execute("SELECT transaction_pin_hash FROM app_users WHERE id=%s", (user["id"],)).fetchone()
+    if not record or not record.get("transaction_pin_hash") or not verify_transaction_pin(body.transaction_pin, record["transaction_pin_hash"]):
+        raise HTTPException(status_code=401, detail="Incorrect transaction PIN")
+    return {"valid": True}
 
 
 @app.get("/api/wallet")
@@ -147,6 +160,7 @@ def wallet_transactions(user=Depends(current_user), limit: int = 20, offset: int
 
 
 class TransferRequest(BaseModel):
+    transaction_pin: str = Field(pattern=r"^\d{4,6}$")
     recipient_phone: str = Field(min_length=8, max_length=20)
     amount_minor: int = Field(gt=0, le=100000000)
     idempotency_key: str = Field(min_length=8, max_length=100)
@@ -154,6 +168,10 @@ class TransferRequest(BaseModel):
 
 @app.post("/api/wallet/transfers", status_code=201)
 async def create_transfer(body: TransferRequest, user=Depends(current_user)):
+    with db_connection() as conn:
+        pin_record = conn.execute("SELECT transaction_pin_hash FROM app_users WHERE id=%s", (user["id"],)).fetchone()
+    if not pin_record or not pin_record.get("transaction_pin_hash") or not verify_transaction_pin(body.transaction_pin, pin_record["transaction_pin_hash"]):
+        raise HTTPException(status_code=401, detail="Incorrect transaction PIN")
     try:
         recipient_phone = normalize_phone(body.recipient_phone)
     except ValueError as exc:
