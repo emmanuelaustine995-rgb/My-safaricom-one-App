@@ -34,7 +34,7 @@ There is no fixed notification-phone environment variable. The API uses the auth
 
 ## Database
 
-Apply `database/schema.sql` to the Render PostgreSQL database before using registration, wallet, transfer, or payment endpoints.
+Apply `database/schema.sql` to the Render PostgreSQL database before using registration, wallet, transfer, or payment endpoints. Registration requires a name, Kenyan phone number, account password, and a separate 4–6 digit My One App transaction PIN. The transaction PIN is Argon2-hashed in the database; the original PIN is never stored. Wallet transfer requests must include the registered transaction PIN, which the API verifies before posting a transfer. This is not the customer's real M-PESA PIN. The browser frontend is still a local demo and must be connected to the deployed API before its registration and payment screens can use these account endpoints.
 
 ## Health checks
 
